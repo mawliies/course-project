@@ -1,0 +1,23 @@
+========================================
+                ARCANUM
+         CELESTIAL DINING HOUSE
+========================================
+Receipt No:   0007
+Date:         06.12.2026 20:00
+Table:        1
+Guests:       2
+Waiter:       Kuzmina Anna
+Customer:     Zhvirblia Daria
+----------------------------------------
+The Frost — Venison & Blackcurrant
+  1 x 32.50                    32.50 BYN
+----------------------------------------
+Subtotal:                      32.50 BYN
+Loyalty discount (60 pts):     -0.60 BYN
+TOTAL PAID:                    31.90 BYN
+----------------------------------------
+Loyalty points earned: 31
+========================================
+   Thank you for dining with ARCANUM
+          Per aspera ad astra
+========================================

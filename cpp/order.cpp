@@ -26,6 +26,15 @@ int Order::getTableNumber() const {
 bool Order::hasAssignedTable() const {
 	return tableNumber != 0;
 }
+std::string Order::getWaiterPhoneNumber() const {
+	return waiterPhoneNumber;
+}
+bool Order::hasAssignedWaiter() const {
+	return !waiterPhoneNumber.empty();
+}
+void Order::setWaiterPhoneNumber(const std::string& waiterPhoneNumber) {
+	this->waiterPhoneNumber = waiterPhoneNumber;
+}
 void Order::setTableNumber(int tableNumber) {
 	if (tableNumber < 0)
 		throw InvalidDataException("Table number cannot be negative");
@@ -35,7 +44,7 @@ const std::vector<OrderItem>& Order::getItems()const {
 	return this->items;
 }
 void Order::removeItem(std::string name) {
-	for(int i=0;i<items.size();i++)
+	for (int i = 0; i < items.size(); i++)
 		if (items[i].name == name) {
 			items.erase(items.begin() + i);
 			return;
@@ -97,6 +106,6 @@ OrderStatus Order::getStatus()const {
 	return this->status;
 }
 void Order::setStatus(OrderStatus status) {
-	this->status=status;
+	this->status = status;
 }
 Order::~Order() {}

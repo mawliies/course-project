@@ -1,8 +1,8 @@
 RESTAURANT_DATABASE
-VERSION 3
+VERSION 4
 INGREDIENTS
-19
-18
+72
+71
 1
 "Beef"
 250 26 17 0
@@ -75,144 +75,594 @@ INGREDIENTS
 "Onion"
 40 1.10000002 0.100000001 9.30000019
 0
+19
+"Sea Bass"
+124 24 2.5999999 0
+0
+20
+"Green Apple"
+52 0.300000012 0.200000003 14
+0
+21
+"Yuzu"
+30 0.5 0.200000003 7
+0
+22
+"Cucumber"
+15 0.699999988 0.100000001 3.5999999
+0
+23
+"Black Garlic"
+180 5 0.5 40
+0
+24
+"Celery Root"
+42 1.5 0.300000012 9
+0
+25
+"Truffle"
+284 9 0.699999988 73
+0
+26
+"Scallop"
+111 20 0.800000012 5
+0
+27
+"Hazelnut"
+628 15 61 17
+0
+28
+"Lobster"
+89 19 0.899999976 0
+0
+29
+"Saffron"
+310 11 6 65
+0
+30
+"Duck Breast"
+201 19 14 0
+0
+31
+"Carrot"
+41 0.899999976 0.200000003 10
+0
+32
+"Red Wine"
+85 0.100000001 0 2.5999999
+1
+33
+"Lamb"
+294 25 21 0
+0
+34
+"Parsnip"
+75 1.20000005 0.300000012 18
+0
+35
+"Blackcurrant"
+63 1.39999998 0.400000006 15
+0
+36
+"Raspberry"
+52 1.20000005 0.699999988 12
+0
+37
+"Vanilla"
+288 0.100000001 0.100000001 13
+0
+38
+"Lychee"
+66 0.800000012 0.400000006 17
+0
+39
+"Almond"
+579 21 50 22
+0
+40
+"Lavender"
+49 1.5 0.699999988 8
+0
+41
+"Blueberry"
+57 0.699999988 0.300000012 14
+0
+42
+"Passionfruit"
+97 2.20000005 0.699999988 23
+0
+43
+"Orange"
+47 0.899999976 0.100000001 12
+0
+44
+"Pear"
+57 0.400000006 0.100000001 15
+0
+45
+"Rosemary"
+131 3.29999995 5.9000001 20
+0
+46
+"Cinnamon"
+247 4 1.20000005 81
+0
+47
+"Star Anise"
+337 18 16 50
+0
+48
+"Juniper"
+30 0.100000001 0.100000001 12
+0
+49
+"Parmesan"
+431 38 29 4
+0
+50
+"Beetroot"
+43 1.60000002 0.200000003 10
+0
+51
+"Pomegranate"
+83 1.70000005 1.20000005 19
+0
+52
+"Chestnut"
+245 3.20000005 2.20000005 53
+0
+53
+"Cranberry"
+46 0.400000006 0.100000001 12
+0
+54
+"Ginger"
+80 1.79999995 0.800000012 18
+0
+55
+"Pistachio"
+562 20 45 28
+0
+56
+"White Chocolate"
+539 6 32 59
+0
+57
+"Sparkling Water"
+0 0 0 0
+1
+58
+"Tonic"
+34 0 0 8
+1
+59
+"Espresso"
+1 0.100000001 0 0
+1
+60
+"Honey"
+304 0.300000012 0 82
+0
+61
+"Celeriac"
+42 1.5 0.300000012 9
+0
+62
+"Potato Starch"
+357 0.100000001 0 88
+0
+63
+"Fennel"
+31 1.20000005 0.200000003 7
+0
+64
+"Blood Orange"
+50 0.899999976 0.100000001 13
+0
+65
+"Clove"
+274 6 13 65
+0
+66
+"Cardamom"
+311 11 7 68
+0
+67
+"Cocoa Butter"
+884 0 100 0
+0
+68
+"Gold Leaf"
+0 0 0 0
+0
+69
+"Edible Flowers"
+25 2 0 4
+0
+70
+"Black Tea"
+1 0 0 0
+1
+71
+"Pomegranate Molasses"
+280 1 0 68
+0
 MAIN_MENU
 26 11 2026
-10
+22
 "Dish"
-"Solar Steak"
-24.8999996
+"The Fool — Sea Bass, Yuzu & Green Apple"
+22.5
+"Signature Plates"
+1
+6
+19 160 "Sea Bass"
+20 45 "Green Apple"
+21 12 "Yuzu"
+22 25 "Cucumber"
+17 8 "Butter"
+51 3 "Pomegranate"
+18 280
+"Dish"
+"The Magician — Black Garlic Beef"
+29
+"Signature Plates"
+1
+6
+1 170 "Beef"
+23 35 "Black Garlic"
+2 90 "Potato"
+17 12 "Butter"
+7 8 "Cheese"
+24 25 "Celery Root"
+28 310
+"Dish"
+"The High Priestess — Truffle & Scallop Velouté"
+18.5
+"Starters"
+1
+6
+4 100 "Cream"
+25 80 "Truffle"
+26 8 "Scallop"
+27 35 "Hazelnut"
+28 12 "Lobster"
+17 8 "Butter"
+16 260
+"Dish"
+"The Empress — Saffron Lobster Ravioli"
+27.5
+"Signature Plates"
+1
+6
+8 85 "Pasta"
+29 90 "Saffron"
+30 3 "Duck Breast"
+4 40 "Cream"
+17 12 "Butter"
+9 8 "Lemon"
+24 300
+"Dish"
+"The Emperor — Juniper-Smoked Duck"
+30
+"Signature Plates"
+1
+6
+31 180 "Carrot"
+32 70 "Red Wine"
+33 80 "Lamb"
+34 35 "Parsnip"
+35 4 "Blackcurrant"
+17 10 "Butter"
+30 320
+"Dish"
+"The Hierophant — Chestnut & Porcini Orzo"
+19.5
 "Main Courses"
 1
-4
-1 180 "Beef"
-2 120 "Potato"
-17 10 "Butter"
-18 20 "Onion"
-25 320
+6
+8 90 "Pasta"
+3 70 "Mushroom"
+36 45 "Raspberry"
+4 40 "Cream"
+7 18 "Cheese"
+18 15 "Onion"
+22 300
 "Dish"
-"Risotto «Eclipse»"
+"The Lovers — Dark Chocolate & Raspberry"
+16.5
+"Desserts"
+1
+6
+14 35 "Cocoa"
+37 55 "Vanilla"
+38 30 "Lychee"
+39 25 "Almond"
+40 12 "Lavender"
+17 10 "Butter"
+14 160
+"Dish"
+"The Chariot — Herb-Crusted Lamb"
+32
+"Signature Plates"
+1
+6
+41 190 "Blueberry"
+42 90 "Passionfruit"
+43 45 "Orange"
+35 20 "Blackcurrant"
+44 25 "Pear"
+17 12 "Butter"
+32 330
+"Dish"
+"Strength — Beetroot, Goat Cheese & Pomegranate"
+17.5
+"Starters"
+1
+5
+45 110 "Rosemary"
+7 45 "Cheese"
+46 35 "Cinnamon"
+20 18 "Green Apple"
+17 8 "Butter"
+15 230
+"Dish"
+"The Hermit — Celeriac & Truffle Tart"
+18
+"Starters"
+1
+6
+16 45 "Flour"
+6 90 "Tomato"
+26 6 "Scallop"
+7 25 "Cheese"
+17 20 "Butter"
+18 12 "Onion"
+25 240
+"Dish"
+"Wheel of Fortune — Pear & Blue Cheese"
+18.5
+"Starters"
+1
+5
+47 120 "Star Anise"
+7 40 "Cheese"
+48 15 "Juniper"
+49 8 "Parmesan"
+17 8 "Butter"
+12 220
+"Dish"
+"Justice — Venison, Cranberry & Juniper"
+31.5
+"Signature Plates"
+1
+6
+1 160 "Beef"
+50 45 "Beetroot"
+35 5 "Blackcurrant"
+30 3 "Duck Breast"
+42 60 "Passionfruit"
+17 10 "Butter"
+29 310
+"Dish"
+"The Hanged Man — Slow-Braised Short Rib"
+30.5
+"Signature Plates"
+1
+5
+1 190 "Beef"
+24 35 "Celery Root"
+51 30 "Pomegranate"
+2 80 "Potato"
+18 25 "Onion"
+180 330
+"Dish"
+"Death — Black Sesame & Charred Cauliflower"
 18.5
 "Main Courses"
 1
-4
-8 80 "Pasta"
-3 100 "Mushroom"
-4 60 "Cream"
-7 20 "Cheese"
-20 300
+5
+52 160 "Chestnut"
+27 65 "Hazelnut"
+53 18 "Cranberry"
+17 10 "Butter"
+26 5 "Scallop"
+20 280
 "Dish"
-"Milky Way Pasta"
-19.8999996
+"Temperance — Citrus-Cured Salmon"
+23.5
+"Starters"
+1
+5
+19 130 "Sea Bass"
+21 15 "Yuzu"
+25 35 "Truffle"
+22 20 "Cucumber"
+51 3 "Pomegranate"
+14 220
+"Dish"
+"The Devil — Coffee, Cocoa & Smoked Caramel"
+15.5
+"Desserts"
+1
+6
+14 28 "Cocoa"
+41 20 "Blueberry"
+13 45 "Milk"
+15 12 "Sugar"
+17 12 "Butter"
+39 3 "Almond"
+12 150
+"Dish"
+"The Tower — Charcoal-Roasted Cauliflower"
+19
 "Main Courses"
 1
-4
-5 120 "Chicken"
-6 60 "Tomato"
-7 25 "Cheese"
-8 90 "Pasta"
-22 330
+5
+52 180 "Chestnut"
+6 45 "Tomato"
+26 8 "Scallop"
+27 30 "Hazelnut"
+53 15 "Cranberry"
+22 290
 "Dish"
-"Moonlight Cream Soup"
-12.5
-"Soups"
-1
-4
-2 140 "Potato"
-3 70 "Mushroom"
-4 80 "Cream"
-18 20 "Onion"
-18 300
-"Dish"
-"Stardust Tart"
-9.89999962
+"The Star — Vanilla, Lychee & Yuzu Cloud"
+16.5
 "Desserts"
 1
 5
-16 50 "Flour"
-15 25 "Sugar"
-17 20 "Butter"
-13 30 "Milk"
-14 10 "Cocoa"
-15 130
-"Dish"
-"Polaris Salad"
-14.5
-"Appetizers"
-1
-4
-5 90 "Chicken"
-6 80 "Tomato"
-7 20 "Cheese"
-18 10 "Onion"
-12 200
+38 45 "Lychee"
+54 65 "Ginger"
+21 8 "Yuzu"
+40 20 "Lavender"
+55 2 "Pistachio"
+12 145
 "Drink"
-"Lunar Eclipse"
-7.9000001
+"The Moon — Lavender & Blueberry Latte"
+8.89999962
 "Signature Drinks"
 1
 4
-9 35 "Lemon"
-10 4 "Mint"
-11 200 "Water"
-15 15 "Sugar"
-300 1
-"Drink"
-"Celestial Latte"
-6.9000001
-"Coffee"
-1
-3
-12 40 "Coffee"
+56 2 "White Chocolate"
+57 25 "Sparkling Water"
 13 180 "Milk"
 15 8 "Sugar"
-250 0
+300 0
 "Drink"
-"Dark Matter"
-7.5
+"The Sun — Golden Passionfruit Elixir"
+9.19999981
 "Signature Drinks"
-1
-3
-14 18 "Cocoa"
-13 200 "Milk"
-15 12 "Sugar"
-250 0
-"Drink"
-"Comet"
-6.5
-"Signature Drinks"
-1
-4
-9 25 "Lemon"
-11 220 "Water"
-10 3 "Mint"
-15 10 "Sugar"
-300 1
-SEASONAL_MENU
-1 11 2026 31 12 2027
-2
-"Drink"
-"Northern Lights"
-8.5
-"Seasonal Drinks"
-1
-4
-9 30 "Lemon"
-10 5 "Mint"
-11 240 "Water"
-15 18 "Sugar"
-350 1
-"Dish"
-"Winter Solstice"
-10.5
-"Seasonal Desserts"
 1
 5
-16 35 "Flour"
-14 15 "Cocoa"
-15 15 "Sugar"
-17 20 "Butter"
+58 45 "Tonic"
+59 70 "Espresso"
+21 8 "Yuzu"
+9 10 "Lemon"
+15 8 "Sugar"
+280 1
+"Dish"
+"Judgement — Blood Orange & Rosemary Tart"
+15.8999996
+"Desserts"
+1
+5
+16 40 "Flour"
+60 55 "Honey"
+61 8 "Celeriac"
+17 18 "Butter"
+15 16 "Sugar"
+16 150
+"Dish"
+"The World — Celestial Pear & Pistachio"
+17.5
+"Desserts"
+1
+5
+47 65 "Star Anise"
+62 30 "Potato Starch"
+38 35 "Lychee"
+40 15 "Lavender"
+17 10 "Butter"
+14 165
+SEASONAL_MENU
+25 11 2026 28 2 2027
+8
+"Dish"
+"The Frost — Venison & Blackcurrant"
+32.5
+"Winter Signatures"
+1
+5
+1 165 "Beef"
+35 50 "Blackcurrant"
+30 4 "Duck Breast"
+42 80 "Passionfruit"
+17 10 "Butter"
+28 310
+"Dish"
+"Solstice — Saffron Pumpkin Velouté"
+16.5
+"Winter Starters"
+1
+5
+4 90 "Cream"
+63 150 "Fennel"
+30 2 "Duck Breast"
+17 12 "Butter"
+27 20 "Hazelnut"
+18 260
+"Dish"
+"Midnight Arcana — Truffle Potato Mille-Feuille"
+19.5
+"Winter Signatures"
+1
+5
+2 150 "Potato"
+26 8 "Scallop"
+4 35 "Cream"
+7 20 "Cheese"
+17 15 "Butter"
+32 250
+"Dish"
+"The North Star — Spiced Pear & Chestnut"
+15.5
+"Winter Desserts"
+1
+5
+47 90 "Star Anise"
+36 35 "Raspberry"
+48 2 "Juniper"
+49 1 "Parmesan"
+38 20 "Lychee"
+15 170
+"Drink"
+"Aurora Borealis — Cranberry, Blood Orange & Thyme"
+9.5
+"Winter Elixirs"
+1
+5
+50 35 "Beetroot"
+60 65 "Honey"
+61 3 "Celeriac"
+21 8 "Yuzu"
+64 160 "Blood Orange"
+250 1
+"Drink"
+"Black Moon — Cardamom Mocha"
+8.89999962
+"Winter Elixirs"
+1
+5
+65 35 "Clove"
+14 12 "Cocoa"
+13 180 "Milk"
+66 2 "Cardamom"
+15 8 "Sugar"
+250 0
+"Dish"
+"The Snow Queen — White Chocolate & Pistachio"
+16.8999996
+"Winter Desserts"
+1
+5
+67 35 "Cocoa Butter"
+62 25 "Potato Starch"
+38 35 "Lychee"
 13 30 "Milk"
-15 140
+17 10 "Butter"
+14 155
+"Drink"
+"Winter Solstice — Ginger, Honey & Star Anise"
+9.19999981
+"Winter Elixirs"
+1
+5
+68 8 "Gold Leaf"
+69 18 "Edible Flowers"
+70 2 "Black Tea"
+21 10 "Yuzu"
+64 180 "Blood Orange"
+280 1
 DINING_ROOM
 8
 1 2
@@ -224,7 +674,7 @@ DINING_ROOM
 7 8
 8 12
 PEOPLE
-4
+17
 "Client"
 "Ann"
 "Lipai"
@@ -236,7 +686,7 @@ PEOPLE
 "Zhvirblia"
 ""
 "+375293953788"
-0
+32
 "Client"
 "Test"
 "TEST"
@@ -249,12 +699,95 @@ PEOPLE
 "a"
 "+375333333333"
 0
+"Client"
+"Mira"
+"Vetrova"
+""
+"+375291110001"
+120
+"Client"
+"Leon"
+"Orlov"
+""
+"+375291110002"
+45
+"Client"
+"Eva"
+"Moroz"
+""
+"+375291110003"
+0
+"Client"
+"Nikolai"
+"Sokolov"
+""
+"+375291110004"
+230
+"Client"
+"Alina"
+"Belova"
+""
+"+375291110005"
+15
+"Client"
+"Mark"
+"Volkov"
+""
+"+375291110006"
+80
+"Client"
+"Sofia"
+"Lebedeva"
+""
+"+375291110007"
+60
+"Client"
+"Artem"
+"Kovalenko"
+""
+"+375291110008"
+10
+"Client"
+"ghjghjggh"
+"ghjg"
+""
+"+375299874563"
+0
+"Employee"
+"Anna"
+"Kuzmina"
+""
+"+375447770001"
+"Day"
+"Waiter"
+"Employee"
+"Pavel"
+"Sidorov"
+""
+"+375447770002"
+"Day"
+"Waiter"
+"Employee"
+"Olga"
+"Romanova"
+""
+"+375447770003"
+"Evening"
+"Waiter"
+"Employee"
+"Maksim"
+"Yermakov"
+""
+"+375447770004"
+"Evening"
+"Waiter"
 ORDERS
-4
+7
 "+375293953788"
 3
 3 0
 0 0
+"+375447770003"
 2
 "Solar Steak"
 2 24.8999996
@@ -264,15 +797,17 @@ ORDERS
 4
 2 0
 0 0
+"+375447770003"
 2
 "Comet"
 1 6.5
 "Northern Lights"
 1 8.5
 "+375293953788"
-5
-3 3
+4
+3 0
 0 0
+"+375447770003"
 3
 "Solar Steak"
 1 24.8999996
@@ -281,9 +816,10 @@ ORDERS
 "Winter Solstice"
 1 10.5
 "+375333953488"
-2
-4 4
+4
+4 0
 0 0
+"+375447770001"
 3
 "Milky Way Pasta"
 3 19.8999996
@@ -291,3 +827,33 @@ ORDERS
 2 7.5
 "Comet"
 4 6.5
+"+375299874563"
+4
+2 0
+0 0
+"+375447770001"
+2
+"The Fool — Sea Bass, Yuzu & Green Apple"
+3 22.5
+"The Frost — Venison & Blackcurrant"
+2 32.5
+"+375293953788"
+3
+2 0
+0 0
+"+375447770001"
+3
+"The Fool — Sea Bass, Yuzu & Green Apple"
+1 22.5
+"Temperance — Citrus-Cured Salmon"
+1 23.5
+"The North Star — Spiced Pear & Chestnut"
+1 15.5
+"+375293953788"
+3
+2 0
+0.600000024 60
+"+375447770001"
+1
+"The Frost — Venison & Blackcurrant"
+1 32.5

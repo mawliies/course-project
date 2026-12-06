@@ -1,7 +1,8 @@
 #pragma once
-
+#include <QCheckBox>
 #include <QMainWindow>
 #include <QString>
+#include <QStringList>
 #include <vector>
 #include <string>
 
@@ -22,13 +23,11 @@ class QCloseEvent;
 class AppMainWindow final : public QMainWindow {
 public:
     AppMainWindow(RestaurantManager& manager,
-                  FileManager& fileManager,
-                  const QString& dataDirectory,
-                  QWidget* parent = nullptr);
-
+        FileManager& fileManager,
+        const QString& dataDirectory,
+        QWidget* parent = nullptr);
 protected:
     void closeEvent(QCloseEvent* event) override;
-
 private:
     struct CartEntry {
         const MenuObject* item = nullptr;
@@ -46,17 +45,16 @@ private:
     QWidget* customerPage_ = nullptr;
     QString currentCustomerPhone_;
 
-    QLineEdit* firstNameEdit_ = nullptr;
-    QLineEdit* lastNameEdit_ = nullptr;
-    QLineEdit* middleNameEdit_ = nullptr;
-    QLineEdit* phoneEdit_ = nullptr;
+    QPushButton* welcomeAccountButton_ = nullptr;
+    QLabel* welcomeStatusLabel_ = nullptr;
+    QLabel* visitorLabel_ = nullptr;
     QSpinBox* guestCountSpin_ = nullptr;
     QComboBox* tableCombo_ = nullptr;
     QVBoxLayout* mainMenuCardsLayout_ = nullptr;
     QVBoxLayout* seasonalMenuCardsLayout_ = nullptr;
     QLabel* seasonalMenuStatusLabel_ = nullptr;
     QTableWidget* cartTable_ = nullptr;
-    QLabel* totalLabel_ = nullptr; // basket subtotal
+    QLabel* totalLabel_ = nullptr;
     QLabel* loyaltyDiscountLabel_ = nullptr;
     QLabel* payableTotalLabel_ = nullptr;
     QLabel* bonusAvailabilityLabel_ = nullptr;
@@ -65,12 +63,8 @@ private:
     std::vector<CartEntry> cart_;
 
     QTableWidget* managerOrdersTable_ = nullptr;
-    QPushButton* startPreparationButton_ = nullptr;
-    QPushButton* markReadyButton_ = nullptr;
-    QPushButton* markServedButton_ = nullptr;
-    QPushButton* cancelOrderButton_ = nullptr;
     QTableWidget* managerTablesTable_ = nullptr;
-    QTableWidget* managerMenuTable_ = nullptr; // Main Menu
+    QTableWidget* managerMenuTable_ = nullptr;
     QTableWidget* managerSeasonalMenuTable_ = nullptr;
     QTableWidget* managerIngredientsTable_ = nullptr;
     QTableWidget* managerPeopleTable_ = nullptr;
@@ -87,10 +81,14 @@ private:
     void openOrderPage();
     void openManagerLogin();
     void openCustomerAccount();
+    bool showCustomerAuthDialog();
     QWidget* createCustomerPage();
     void refreshCustomerProfile();
-    void applyCustomerToOrderForm();
+    void applyCustomerSession();
     void openNutritionAdvisor();
+    bool chooseExcludedIngredients(QWidget* parent, QStringList& selectedNames);
+    void showReceipt(int orderIndex);
+    QString receiptPath(int orderIndex) const;
     void showAboutDialog();
     void refreshTableOptions();
     void rebuildMenuCards();
@@ -104,13 +102,16 @@ private:
     void refreshManagerMenu();
     void refreshManagerIngredients();
     void refreshManagerPeople();
-    void changeSelectedOrderStatus(int statusValue);
-    void updateOrderActionButtons();
+    void changeOrderStatus(int orderIndex, int statusValue);
     void addDiningTable();
-    void removeSelectedDiningTable();
+    void removeDiningTable(int number);
+    void addIngredientFromAdmin();
+    void removeIngredient(const QString& name);
 
+    void addMenuItemFromAdmin(bool seasonal);
+    void removeMenuItem(const QString& name, bool seasonal);
     bool verifyManagerCredentials(const QString& username,
-                                  const QString& password) const;
+        const QString& password) const;
     bool persist(const QString& action, bool generateReport = false);
     void returnToWelcome();
 };

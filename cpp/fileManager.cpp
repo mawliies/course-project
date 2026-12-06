@@ -8,11 +8,13 @@
 #include <iomanip>
 #include <limits>
 #include <fstream>
+#include <sstream>
+#include <cmath>
 
-FileManager::FileManager( const std::string& databaseFile,const std::string& logFile,const std::string& reportFile) : databaseFile(databaseFile),logFile(logFile),reportFile(reportFile) {}
+FileManager::FileManager(const std::string& databaseFile, const std::string& logFile, const std::string& reportFile) : databaseFile(databaseFile), logFile(logFile), reportFile(reportFile) {}
 void FileManager::writeHeader(std::ofstream& file) const {
     file << "RESTAURANT_DATABASE\n";
-    file << "VERSION 3\n";
+    file << "VERSION 4\n";
 }
 void FileManager::writeIngredients(std::ofstream& file, const IngredientCatalog& catalog) const {
     const auto& ingredients = catalog.getAll();
@@ -50,13 +52,13 @@ void FileManager::writeMenu(std::ofstream& file, const Menu& menu) const {
         file << std::quoted(object->getCategory()) << '\n';
 
         writeRecipe(file, object->getRecipe());
-        if (const Dish* dish = dynamic_cast<const Dish*>(object)) 
-            file << dish->getTime() << ' '<< dish->getWeight() << '\n';
-        else if (const Drink* drink = dynamic_cast<const Drink*>(object)) 
-            file << drink->getVolume() << ' '<< drink->getIsCold() << '\n';
-        else 
+        if (const Dish* dish = dynamic_cast<const Dish*>(object))
+            file << dish->getTime() << ' ' << dish->getWeight() << '\n';
+        else if (const Drink* drink = dynamic_cast<const Drink*>(object))
+            file << drink->getVolume() << ' ' << drink->getIsCold() << '\n';
+        else
             throw InvalidDataException("Unknown menu object type");
-        
+
     }
 }
 void FileManager::writeMainMenu(std::ofstream& file, const MainMenu& menu) const {
@@ -87,15 +89,15 @@ void FileManager::writePeople(std::ofstream& file, const Collection<Person*>& pe
         file << std::quoted(person->getMiddlelName()) << '\n';
         file << std::quoted(person->getPhoneNumber()) << '\n';
 
-        if (const Client* client = dynamic_cast<const Client*>(person)) 
+        if (const Client* client = dynamic_cast<const Client*>(person))
             file << client->getBonus() << '\n';
         else if (const Employee* employee = dynamic_cast<const Employee*>(person)) {
             file << std::quoted(employee->getShift()) << '\n';
             file << std::quoted(employee->getPosition()) << '\n';
         }
-        else 
+        else
             throw InvalidDataException("Unknown person type");
-        
+
     }
 }
 
@@ -108,6 +110,7 @@ void FileManager::writeOrders(std::ofstream& file, const std::vector<Order>& ord
         file << static_cast<int>(order.getStatus()) << '\n';
         file << order.getGuestCount() << ' ' << order.getTableNumber() << '\n';
         file << order.getLoyaltyDiscount() << ' ' << order.getRedeemedBonusPoints() << '\n';
+        file << std::quoted(order.getWaiterPhoneNumber()) << '\n';
         const auto& items = order.getItems();
         file << items.size() << '\n';
 
@@ -121,8 +124,8 @@ void FileManager::writeDiningRoom(std::ofstream& file, const DiningRoom& diningR
     file << "DINING_ROOM\n";
     const auto& tables = diningRoom.getTables();
     file << tables.size() << '\n';
-    for (const auto& entry : tables) 
-        file << entry.second.getNumber() << ' '<< entry.second.getCapacity() << '\n';
+    for (const auto& entry : tables)
+        file << entry.second.getNumber() << ' ' << entry.second.getCapacity() << '\n';
 }
 void FileManager::saveDatabase(const RestaurantManager& manager) const {
     std::ofstream file(databaseFile);
@@ -140,7 +143,7 @@ void FileManager::saveDatabase(const RestaurantManager& manager) const {
     writeDiningRoom(file, manager.getDiningRoom());
     writePeople(file, manager.getPeople());
     writeOrders(file, manager.getOrders());
-    
+
 
     file.flush();
     if (!file)
@@ -156,7 +159,7 @@ int FileManager::readHeader(std::ifstream& file) const {
 
     if (!(file >> header >> versionLabel >> version))
         throw InvalidDataException("Cannot read database header");
-    if (header != "RESTAURANT_DATABASE" || versionLabel != "VERSION" || (version < 1 || version > 3))
+    if (header != "RESTAURANT_DATABASE" || versionLabel != "VERSION" || (version < 1 || version > 4))
         throw InvalidDataException("Invalid database format or version");
     return version;
 }
@@ -244,9 +247,9 @@ void FileManager::readMenu(std::ifstream& file, RestaurantManager& manager, bool
                 throw InvalidDataException("Cannot read drink information");
             if (coldValue != 0 && coldValue != 1)
                 throw InvalidDataException("Invalid drink temperature value");
-            object = new Drink(title, price, category, recipe,volume, coldValue == 1);
+            object = new Drink(title, price, category, recipe, volume, coldValue == 1);
         }
-        else 
+        else
             throw InvalidDataException("Unknown menu object type: " + type);
         try {
             if (isMainMenu)
@@ -260,7 +263,7 @@ void FileManager::readMenu(std::ifstream& file, RestaurantManager& manager, bool
         }
     }
 }
-void FileManager::readMainMenu(std::ifstream& file,RestaurantManager& manager) const {
+void FileManager::readMainMenu(std::ifstream& file, RestaurantManager& manager) const {
     std::string section;
     int day, month, year;
     if (!(file >> section) || section != "MAIN_MENU")
@@ -271,7 +274,7 @@ void FileManager::readMainMenu(std::ifstream& file,RestaurantManager& manager) c
         manager.setMainMenuUpdateDate(day, month, year);
     readMenu(file, manager, true);
 }
-void FileManager::readSeasonalMenu(std::ifstream& file,RestaurantManager& manager) const {
+void FileManager::readSeasonalMenu(std::ifstream& file, RestaurantManager& manager) const {
     std::string section;
     int dayBegin, monthBegin, yearBegin;
     int dayEnd, monthEnd, yearEnd;
@@ -279,11 +282,11 @@ void FileManager::readSeasonalMenu(std::ifstream& file,RestaurantManager& manage
         throw InvalidDataException("Invalid seasonal menu section");
     if (!(file >> dayBegin >> monthBegin >> yearBegin >> dayEnd >> monthEnd >> yearEnd))
         throw InvalidDataException("Cannot read seasonal menu dates");
-    if (dayBegin != 0 || monthBegin != 0 || yearBegin != 0 ||dayEnd != 0 || monthEnd != 0 || yearEnd != 0) 
-        manager.setSeasonalMenuPeriod(dayBegin, monthBegin, yearBegin,dayEnd, monthEnd, yearEnd);
+    if (dayBegin != 0 || monthBegin != 0 || yearBegin != 0 || dayEnd != 0 || monthEnd != 0 || yearEnd != 0)
+        manager.setSeasonalMenuPeriod(dayBegin, monthBegin, yearBegin, dayEnd, monthEnd, yearEnd);
     readMenu(file, manager, false);
 }
-void FileManager::readPeople(std::ifstream& file,RestaurantManager& manager) const {
+void FileManager::readPeople(std::ifstream& file, RestaurantManager& manager) const {
     std::string section;
     size_t count;
 
@@ -313,7 +316,7 @@ void FileManager::readPeople(std::ifstream& file,RestaurantManager& manager) con
                 throw InvalidDataException("Cannot read employee information");
             person = new Employee(firstName, lastName, middleName, phoneNumber, shift, position);
         }
-        else 
+        else
             throw InvalidDataException("Unknown person type: " + type);
         try {
             manager.addPerson(person);
@@ -324,7 +327,7 @@ void FileManager::readPeople(std::ifstream& file,RestaurantManager& manager) con
         }
     }
 }
-void FileManager::readDiningRoom(std::ifstream& file,RestaurantManager& manager) const {
+void FileManager::readDiningRoom(std::ifstream& file, RestaurantManager& manager) const {
     std::string section;
     size_t count;
     if (!(file >> section) || section != "DINING_ROOM")
@@ -357,7 +360,7 @@ void FileManager::readOrders(std::ifstream& file, RestaurantManager& manager, in
 
         int guestCount = 1;
         int tableNumber = 0;
-        if (version >= 2) 
+        if (version >= 2)
             if (!(file >> guestCount >> tableNumber))
                 throw InvalidDataException("Cannot read order seating information");
         if (guestCount <= 0 || tableNumber < 0)
@@ -370,13 +373,17 @@ void FileManager::readOrders(std::ifstream& file, RestaurantManager& manager, in
         if (loyaltyDiscount < 0.0f || redeemedBonusPoints < 0)
             throw InvalidDataException("Invalid order loyalty redemption");
 
-        Order order(clientPhoneNumber,static_cast<OrderStatus>(statusValue), guestCount);
+        std::string waiterPhoneNumber;
+        if (version >= 4 && !(file >> std::quoted(waiterPhoneNumber)))
+            throw InvalidDataException("Cannot read order waiter");
+
+        Order order(clientPhoneNumber, static_cast<OrderStatus>(statusValue), guestCount);
         size_t itemsCount;
         if (!(file >> itemsCount))
             throw InvalidDataException("Cannot read order items count");
         for (size_t j = 0; j < itemsCount; j++) {
             OrderItem item;
-            if (!(file >> std::quoted(item.name)>> item.amount >> item.priceAtOrder)) 
+            if (!(file >> std::quoted(item.name) >> item.amount >> item.priceAtOrder))
                 throw InvalidDataException("Cannot read order item");
             order.restore(item);
         }
@@ -386,6 +393,8 @@ void FileManager::readOrders(std::ifstream& file, RestaurantManager& manager, in
         manager.addOrder(order);
         if (tableNumber > 0)
             manager.assignTableToOrder(orderIndex, tableNumber);
+        if (!waiterPhoneNumber.empty())
+            manager.assignWaiterToOrder(orderIndex, waiterPhoneNumber);
     }
 }
 void FileManager::loadDatabase(RestaurantManager& manager) const {
@@ -444,9 +453,9 @@ void FileManager::generateReport(const RestaurantManager& manager) const {
     file << "         RESTAURANT REPORT\n";
     file << "========================================\n";
 
-    file << "Generated: "<< std::put_time(&localTime, "%Y-%m-%d %H:%M:%S") << "\n\n";
+    file << "Generated: " << std::put_time(&localTime, "%Y-%m-%d %H:%M:%S") << "\n\n";
     file << std::fixed << std::setprecision(2);
-    
+
     file << "========================================\n";
     file << "          INGREDIENT CATALOG\n";
     file << "========================================\n";
@@ -523,7 +532,7 @@ void FileManager::generateReport(const RestaurantManager& manager) const {
                     file << "  " << ingredient.name << " (ID: " << ingredient.ingredientId << ") - " << ingredient.amount << '\n';
             file << "----------------------------------------\n";
         }
-    };
+        };
     file << "\nMain menu items:\n";
     writeMenuItems(mainMenu);
     file << "\nSeasonal menu items:\n";
@@ -534,7 +543,7 @@ void FileManager::generateReport(const RestaurantManager& manager) const {
     file << "========================================\n";
     const auto& tables = manager.getDiningRoom().getTables();
     file << "Total tables: " << tables.size() << '\n';
-    file << "Available tables: "<< manager.getDiningRoom().getAvailableTableCount() << '\n';
+    file << "Available tables: " << manager.getDiningRoom().getAvailableTableCount() << '\n';
     file << "Occupied tables: " << manager.getDiningRoom().getOccupiedTableCount() << "\n\n";
     for (const auto& entry : tables) {
         const DiningTable& table = entry.second;
@@ -550,11 +559,11 @@ void FileManager::generateReport(const RestaurantManager& manager) const {
     file << "========================================\n";
     const Collection<Person*>& people = manager.getPeople();
     file << "Total people: " << people.getSize() << "\n\n";
-    if (people.getSize() == 0) 
+    if (people.getSize() == 0)
         file << "No registered people.\n";
-    else 
+    else
         manager.printPeople(file);
-    
+
     file << "\n========================================\n";
     file << "                ORDERS\n";
     file << "========================================\n";
@@ -587,12 +596,13 @@ void FileManager::generateReport(const RestaurantManager& manager) const {
         }
         file << "Order #" << i + 1 << '\n';
         file << "Client phone: " << order.getClientPhoneNumber() << '\n';
+        file << "Waiter phone: " << (order.hasAssignedWaiter() ? order.getWaiterPhoneNumber() : std::string("not assigned")) << '\n';
         file << "Status: " << status << '\n';
         file << "Items:\n";
         const auto& items = order.getItems();
-        if (items.empty()) 
+        if (items.empty())
             file << "  No items\n";
-        else 
+        else
             for (const OrderItem& item : items) {
                 file << "  " << item.name << '\n';
                 file << "    Amount: " << item.amount << '\n';
@@ -612,4 +622,71 @@ void FileManager::generateReport(const RestaurantManager& manager) const {
     file.close();
     if (file.fail())
         throw InvalidOperationException("Error while closing report file");
+}
+
+std::string FileManager::buildReceipt(const RestaurantManager& manager, int orderIndex, std::time_t issuedAt) const {
+    const Order& order = manager.findOrder(orderIndex);
+    const std::string thickLine(40, '=');
+    const std::string thinLine(40, '-');
+    std::ostringstream receipt;
+    receipt << std::fixed << std::setprecision(2);
+
+    auto writeCentered = [&receipt](const std::string& text) {
+        const int padding = (40 - static_cast<int>(text.size())) / 2;
+        receipt << std::string(padding > 0 ? padding : 0, ' ') << text << '\n';
+        };
+    auto writeField = [&receipt](const std::string& label, const std::string& value) {
+        receipt << std::left << std::setw(14) << label << value << '\n';
+        };
+    auto writeAmount = [&receipt](const std::string& label, float amount) {
+        receipt << std::left << std::setw(28) << label << std::right << std::setw(8) << amount << " BYN\n";
+        };
+
+    receipt << thickLine << '\n';
+    writeCentered("ARCANUM");
+    writeCentered("CELESTIAL DINING HOUSE");
+    receipt << thickLine << '\n';
+
+    std::ostringstream number;
+    number << std::setw(4) << std::setfill('0') << orderIndex + 1;
+    writeField("Receipt No:", number.str());
+    if (issuedAt != 0) {
+        std::tm localTime{};
+        if (localtime_s(&localTime, &issuedAt) != 0)
+            throw InvalidOperationException("Cannot get current date and time");
+        std::ostringstream date;
+        date << std::put_time(&localTime, "%d.%m.%Y %H:%M");
+        writeField("Date:", date.str());
+    }
+    if (order.hasAssignedTable())
+        writeField("Table:", std::to_string(order.getTableNumber()));
+    writeField("Guests:", std::to_string(order.getGuestCount()));
+
+    const Person* waiter = manager.findPerson(order.getWaiterPhoneNumber());
+    writeField("Waiter:", waiter != nullptr ? waiter->getFullName() : std::string("-"));
+    const Person* client = manager.findPerson(order.getClientPhoneNumber());
+    writeField("Customer:", client != nullptr ? client->getFullName() : order.getClientPhoneNumber());
+    receipt << thinLine << '\n';
+
+    for (const OrderItem& item : order.getItems()) {
+        receipt << item.name << '\n';
+        std::ostringstream quantity;
+        quantity << std::fixed << std::setprecision(2) << "  " << item.amount << " x " << item.priceAtOrder;
+        writeAmount(quantity.str(), item.amount * item.priceAtOrder);
+    }
+    receipt << thinLine << '\n';
+
+    writeAmount("Subtotal:", order.calculateTotal());
+    if (order.getRedeemedBonusPoints() > 0)
+        writeAmount("Loyalty discount (" + std::to_string(order.getRedeemedBonusPoints()) + " pts):", -order.getLoyaltyDiscount());
+    writeAmount("TOTAL PAID:", order.calculatePayableTotal());
+    receipt << thinLine << '\n';
+
+    const int earnedPoints = static_cast<int>(std::floor(order.calculatePayableTotal() + 0.0001f)) * LoyaltyPolicy::pointsEarnedPerByn;
+    receipt << "Loyalty points earned: " << earnedPoints << '\n';
+    receipt << thickLine << '\n';
+    writeCentered("Thank you for dining with ARCANUM");
+    writeCentered("Per aspera ad astra");
+    receipt << thickLine << '\n';
+    return receipt.str();
 }

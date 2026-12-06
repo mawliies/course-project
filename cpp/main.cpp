@@ -6,75 +6,101 @@
 #include <QMessageBox>
 #include <QSaveFile>
 #include <QStringList>
-
 #include <fstream>
 #include <string>
-
 #include "appMainWindow.h"
+#include "employee.h"
 #include "fileManager.h"
 #include "restaurantManager.h"
 
 namespace {
-QString findDataDirectory() {
-    QStringList candidates;
-    QDir currentDirectory(QDir::currentPath());
-    candidates << currentDirectory.absoluteFilePath("data");
+    QString findDataDirectory() {
+        QStringList candidates;
+        QDir currentDirectory(QDir::currentPath());
+        candidates << currentDirectory.absoluteFilePath("data");
 
-    QDir applicationDirectory(QCoreApplication::applicationDirPath());
-    QDir searchDirectory = applicationDirectory;
-    for (int level = 0; level < 8; ++level) {
-        candidates << searchDirectory.absoluteFilePath("data");
-        if (!searchDirectory.cdUp())
-            break;
+        QDir applicationDirectory(QCoreApplication::applicationDirPath());
+        QDir searchDirectory = applicationDirectory;
+        for (int level = 0; level < 8; ++level) {
+            candidates << searchDirectory.absoluteFilePath("data");
+            if (!searchDirectory.cdUp())
+                break;
+        }
+
+        for (const QString& candidate : candidates) {
+            if (QDir(candidate).exists())
+                return QDir(candidate).absolutePath();
+        }
+
+        const QString fallback = QDir::currentPath() + "/data";
+        QDir().mkpath(fallback);
+        return QDir(fallback).absolutePath();
     }
 
-    for (const QString& candidate : candidates) {
-        if (QDir(candidate).exists())
-            return QDir(candidate).absolutePath();
+    bool copyResourceIfMissing(const QString& resourcePath, const QString& targetPath) {
+        if (QFileInfo::exists(targetPath))
+            return true;
+
+        QFile source(resourcePath);
+        if (!source.open(QIODevice::ReadOnly))
+            return false;
+
+        QSaveFile target(targetPath);
+        if (!target.open(QIODevice::WriteOnly))
+            return false;
+
+        if (target.write(source.readAll()) < 0) {
+            target.cancelWriting();
+            return false;
+        }
+        return target.commit();
     }
 
-    const QString fallback = QDir::currentPath() + "/data";
-    QDir().mkpath(fallback);
-    return QDir(fallback).absolutePath();
-}
-
-bool copyResourceIfMissing(const QString& resourcePath, const QString& targetPath) {
-    if (QFileInfo::exists(targetPath))
-        return true;
-
-    QFile source(resourcePath);
-    if (!source.open(QIODevice::ReadOnly))
-        return false;
-
-    QSaveFile target(targetPath);
-    if (!target.open(QIODevice::WriteOnly))
-        return false;
-
-    if (target.write(source.readAll()) < 0) {
-        target.cancelWriting();
-        return false;
+    bool ensureInitialDatabase(const QString& databasePath) {
+        return copyResourceIfMissing(":/defaults/restaurant_database.txt", databasePath);
     }
-    return target.commit();
-}
 
-bool ensureInitialDatabase(const QString& databasePath) {
-    return copyResourceIfMissing(":/defaults/restaurant_database.txt", databasePath);
-}
+    bool ensureDefaultStaff(RestaurantManager& manager) {
+        if (!manager.getWaiters().empty())
+            return false;
 
-void ensureWritableFiles(const QString& dataDirectory) {
-    const QString logPath = QDir(dataDirectory).absoluteFilePath("restaurant_actions.log");
-    const QString reportPath = QDir(dataDirectory).absoluteFilePath("restaurant_report.txt");
-    if (!QFileInfo::exists(logPath)) {
-        QFile file(logPath);
-        file.open(QIODevice::WriteOnly);
-        file.close();
+        struct StaffRecord {
+            const char* firstName;
+            const char* lastName;
+            const char* phoneNumber;
+            const char* shift;
+        };
+        const StaffRecord waiters[] = {
+            { "Anna", "Kuzmina", "+375447770001", "Day" },
+            { "Pavel", "Sidorov", "+375447770002", "Day" },
+            { "Olga", "Romanova", "+375447770003", "Evening" },
+            { "Maksim", "Yermakov", "+375447770004", "Evening" }
+        };
+
+        bool added = false;
+        for (const StaffRecord& record : waiters) {
+            if (manager.findPerson(record.phoneNumber))
+                continue;
+            manager.addPerson(new Employee(record.firstName, record.lastName, "", record.phoneNumber, record.shift, StaffPosition::waiter));
+            added = true;
+        }
+        return added;
     }
-    if (!QFileInfo::exists(reportPath)) {
-        QFile file(reportPath);
-        file.open(QIODevice::WriteOnly);
-        file.close();
+
+    void ensureWritableFiles(const QString& dataDirectory) {
+        const QString logPath = QDir(dataDirectory).absoluteFilePath("restaurant_actions.log");
+        const QString reportPath = QDir(dataDirectory).absoluteFilePath("restaurant_report.txt");
+        if (!QFileInfo::exists(logPath)) {
+            QFile file(logPath);
+            file.open(QIODevice::WriteOnly);
+            file.close();
+        }
+        if (!QFileInfo::exists(reportPath)) {
+            QFile file(reportPath);
+            file.open(QIODevice::WriteOnly);
+            file.close();
+        }
     }
-}
 }
 
 int main(int argc, char* argv[]) {
@@ -95,7 +121,7 @@ int main(int argc, char* argv[]) {
     const QString databasePath = QDir(dataDirectory).absoluteFilePath("restaurant_database.txt");
     const QString credentialsPath = QDir(dataDirectory).absoluteFilePath("manager_credentials.txt");
 
-    if (!QDir().mkpath(dataDirectory)|| !ensureInitialDatabase(databasePath)|| !copyResourceIfMissing(":/defaults/manager_credentials.txt", credentialsPath)) {
+    if (!QDir().mkpath(dataDirectory) || !ensureInitialDatabase(databasePath) || !copyResourceIfMissing(":/defaults/manager_credentials.txt", credentialsPath)) {
         QMessageBox::critical(nullptr, "Startup error", "Could not prepare the data folder or initial files.\nCheck write permissions for the project folder.");
         return 1;
     }
@@ -117,6 +143,12 @@ int main(int argc, char* argv[]) {
             manager.addTable(7, 8);
             fileManager.saveDatabase(manager);
         }
+        bool staffChanged = ensureDefaultStaff(manager);
+        for (int index = 0; index < manager.getOrdersCount(); ++index)
+            if (!manager.findOrder(index).hasAssignedWaiter() && !manager.assignRandomWaiterToOrder(index).empty())
+                staffChanged = true;
+        if (staffChanged)
+            fileManager.saveDatabase(manager);
         fileManager.writeLog("Application started");
     }
     catch (const std::exception& error) {

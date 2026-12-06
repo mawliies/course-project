@@ -1,7 +1,12 @@
 #pragma once
 #include"person.h"
 class Client;
-class Employee:public Person {
+
+namespace StaffPosition {
+	inline const std::string waiter = "Waiter";
+}
+
+class Employee :public Person {
 private:
 	std::string position;
 	std::string shift;

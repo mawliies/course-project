@@ -50,7 +50,9 @@ public:
 	void addPerson(Person* person);
 	void removePerson(const std::string& phoneNumber);
 	Person* findPerson(const std::string& phoneNumber);
+	const Person* findPerson(const std::string& phoneNumber) const;
 	void printPeople(std::ostream& os) const;
+	std::vector<const Employee*> getWaiters() const;
 
 	void addOrder(const Order& order);
 	void removeOrder(int index);
@@ -71,4 +73,6 @@ public:
 	int assignAvailableTableToOrder(int orderIndex);
 	void assignTableToOrder(int orderIndex, int tableNumber);
 	void releaseTableFromOrder(int orderIndex);
+	void assignWaiterToOrder(int orderIndex, const std::string& waiterPhoneNumber);
+	std::string assignRandomWaiterToOrder(int orderIndex);
 };

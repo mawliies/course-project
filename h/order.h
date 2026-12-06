@@ -12,17 +12,17 @@ namespace LoyaltyPolicy {
 }
 
 struct OrderItem {
-	std::string name;
-	int amount;
-	float priceAtOrder;
+    std::string name;
+    int amount;
+    float priceAtOrder;
 };
 enum class OrderStatus {
-	Draft,
-	New,
-	Ready,
-	Served,
-	Cancelled,
-	Preparing // appended to preserve numeric values in existing database files
+    Draft,
+    New,
+    Ready,
+    Served,
+    Cancelled,
+    Preparing 
 };
 
 class Order {
@@ -34,8 +34,10 @@ private:
     int tableNumber;
     float loyaltyDiscount;
     int redeemedBonusPoints;
+    std::string waiterPhoneNumber;
     void setTableNumber(int tableNumber);
     void setStatus(OrderStatus status);
+    void setWaiterPhoneNumber(const std::string& waiterPhoneNumber);
     friend class RestaurantManager;
 
 public:
@@ -53,6 +55,8 @@ public:
     int getGuestCount() const;
     int getTableNumber() const;
     bool hasAssignedTable() const;
+    std::string getWaiterPhoneNumber() const;
+    bool hasAssignedWaiter() const;
     OrderStatus getStatus() const;
     ~Order();
 };

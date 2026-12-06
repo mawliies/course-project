@@ -1,6 +1,7 @@
 #include"restaurantManager.h"
 #include "AllExceptions.h"
-RestaurantManager::RestaurantManager(){}
+#include <random>
+RestaurantManager::RestaurantManager() {}
 
 const IngredientCatalog& RestaurantManager::getCatalog()const {
 	return this->catalog;
@@ -39,15 +40,21 @@ Person* RestaurantManager::findPerson(const std::string& phoneNumber) {
 			return people.get(i);
 	return nullptr;
 }
+const Person* RestaurantManager::findPerson(const std::string& phoneNumber) const {
+	for (int i = 0; i < people.getSize(); i++)
+		if (people.get(i)->getPhoneNumber() == phoneNumber)
+			return people.get(i);
+	return nullptr;
+}
 void RestaurantManager::removePerson(const std::string& phoneNumber) {
 	Person* current = findPerson(phoneNumber);
 
 	if (current == nullptr)
 		throw NotFoundException(phoneNumber);
-	for (const Order& order : orders) 
-		if (order.getClientPhoneNumber() == phoneNumber) 
+	for (const Order& order : orders)
+		if (order.getClientPhoneNumber() == phoneNumber)
 			throw InvalidOperationException("Cannot remove client who has existing orders");
-	
+
 	for (int i = 0; i < people.getSize(); i++)
 		if (people.get(i) == current) {
 			people.removeAt(i);
@@ -65,6 +72,15 @@ void RestaurantManager::printPeople(std::ostream& os) const {
 
 
 
+std::vector<const Employee*> RestaurantManager::getWaiters() const {
+	std::vector<const Employee*> waiters;
+	for (int i = 0; i < people.getSize(); i++) {
+		const Employee* employee = dynamic_cast<const Employee*>(people.get(i));
+		if (employee != nullptr && employee->getPosition() == StaffPosition::waiter)
+			waiters.push_back(employee);
+	}
+	return waiters;
+}
 void RestaurantManager::addIngredient(const Ingredient& ingredient) {
 	catalog += ingredient;
 }
@@ -150,7 +166,7 @@ void RestaurantManager::setSeasonalMenuPeriod(int ddBegin, int mmBegin, int yyyy
 
 	if (beginDate > endDate)
 		throw InvalidDateRangeException(ddBegin, mmBegin, yyyyBegin, ddEnd, mmEnd, yyyyEnd);
-	if (seasonalMenu.getDayBegin() == 0 ||seasonalMenu.getDayEnd() == 0) {
+	if (seasonalMenu.getDayBegin() == 0 || seasonalMenu.getDayEnd() == 0) {
 		seasonalMenu.setBeginDate(ddBegin, mmBegin, yyyyBegin);
 		seasonalMenu.setEndDate(ddEnd, mmEnd, yyyyEnd);
 	}
@@ -259,11 +275,11 @@ const DiningTable* RestaurantManager::findTable(int number) const {
 const DiningTable* RestaurantManager::findAvailableTable(int guestCount) const {
 	return diningRoom.findAvailableTable(guestCount);
 }
-void RestaurantManager::assignTableToOrder(int orderIndex,int tableNumber) {
+void RestaurantManager::assignTableToOrder(int orderIndex, int tableNumber) {
 	Order& order = findOrder(orderIndex);
 	if (order.hasAssignedTable())
 		throw InvalidOperationException("Order already has an assigned table");
-	if (order.getStatus() == OrderStatus::Served || order.getStatus() == OrderStatus::Cancelled) 
+	if (order.getStatus() == OrderStatus::Served || order.getStatus() == OrderStatus::Cancelled)
 		throw InvalidOperationException("Cannot assign a table to a closed order");
 	diningRoom.occupyTable(tableNumber, order.getGuestCount());
 	order.setTableNumber(tableNumber);
@@ -286,6 +302,25 @@ void RestaurantManager::releaseTableFromOrder(int orderIndex) {
 	const int tableNumber = order.getTableNumber();
 	diningRoom.releaseTable(tableNumber);
 	order.setTableNumber(0);
+}
+void RestaurantManager::assignWaiterToOrder(int orderIndex, const std::string& waiterPhoneNumber) {
+	Order& order = findOrder(orderIndex);
+	if (order.hasAssignedWaiter())
+		throw InvalidOperationException("Order already has an assigned waiter");
+	const Employee* waiter = dynamic_cast<const Employee*>(findPerson(waiterPhoneNumber));
+	if (waiter == nullptr || waiter->getPosition() != StaffPosition::waiter)
+		throw NotFoundException("Waiter: " + waiterPhoneNumber);
+	order.setWaiterPhoneNumber(waiterPhoneNumber);
+}
+std::string RestaurantManager::assignRandomWaiterToOrder(int orderIndex) {
+	const std::vector<const Employee*> waiters = getWaiters();
+	if (waiters.empty())
+		return "";
+	static std::mt19937 generator{ std::random_device{}() };
+	std::uniform_int_distribution<std::size_t> distribution(0, waiters.size() - 1);
+	const std::string phoneNumber = waiters[distribution(generator)]->getPhoneNumber();
+	assignWaiterToOrder(orderIndex, phoneNumber);
+	return phoneNumber;
 }
 
 

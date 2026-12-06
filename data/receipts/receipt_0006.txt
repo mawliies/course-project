@@ -1,0 +1,26 @@
+========================================
+                ARCANUM
+         CELESTIAL DINING HOUSE
+========================================
+Receipt No:   0006
+Date:         06.12.2026 19:33
+Table:        2
+Guests:       2
+Waiter:       Kuzmina Anna
+Customer:     Zhvirblia Daria
+----------------------------------------
+The Fool — Sea Bass, Yuzu & Green Apple
+  1 x 22.50                    22.50 BYN
+Temperance — Citrus-Cured Salmon
+  1 x 23.50                    23.50 BYN
+The North Star — Spiced Pear & Chestnut
+  1 x 15.50                    15.50 BYN
+----------------------------------------
+Subtotal:                      61.50 BYN
+TOTAL PAID:                    61.50 BYN
+----------------------------------------
+Loyalty points earned: 61
+========================================
+   Thank you for dining with ARCANUM
+          Per aspera ad astra
+========================================

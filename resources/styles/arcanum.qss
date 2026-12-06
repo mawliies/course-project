@@ -5,7 +5,9 @@ QMainWindow, QWidget#AppRoot, QWidget#AppPage, QWidget#WelcomePage {
     font-family: "Segoe UI";
     font-size: 10pt;
 }
-
+QWidget {
+    color: #EAE4D8;
+}
 QFrame#HeroPanel {
     border: 1px solid #68583A;
     border-radius: 24px;
@@ -63,10 +65,14 @@ QLabel#SectionTitle {
     font-weight: 600;
     letter-spacing: 2px;
 }
-QLabel#DecorativeMark {
-    color: #C4A66A;
-    font-size: 20pt;
-    letter-spacing: 4px;
+QLabel#VisitorCard {
+    background-color: #29384B;
+    color: #F4E8D1;
+    border: 1px solid #B89B63;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 11pt;
+    font-weight: 600;
 }
 QLabel#MenuItemTitle {
     color: #EEE5D4;
@@ -167,11 +173,34 @@ QHeaderView::section {
     color: #D2B981;
     border: none;
     border-bottom: 1px solid #786644;
-    padding: 10px 6px;
+    padding: 10px 10px;
     font-weight: 600;
 }
-QTableWidget::item { padding: 7px; border: none; }
+QTableWidget::item {
+    color: #E8E1D5;
+    padding: 9px 10px;
+    border: none;
+}
+QTableWidget::item:hover { background-color: #202E42; }
 
+QToolButton#RowMenuButton, QPushButton#RowButton {
+    color: #DCC99F;
+    background-color: transparent;
+    border: 1px solid #90784F;
+    border-radius: 7px;
+    padding: 5px 14px;
+    font-weight: 600;
+}
+QToolButton#RowMenuButton:hover, QPushButton#RowButton:hover {
+    background-color: #33445C;
+    border-color: #C6A66A;
+}
+QToolButton#RowMenuButton::menu-indicator { image: none; width: 0px; }
+
+QTableWidget::item:selected {
+    color: #FFF4DC;
+    background-color: #3A4658;
+}
 QTabWidget::pane {
     border: 1px solid #39475B;
     border-radius: 10px;
@@ -199,4 +228,335 @@ QToolTip {
     background-color: #202C3C;
     border: 1px solid #9A8258;
     padding: 5px;
+}
+
+/* ==========================================
+   ARCANUM — POPUP WINDOWS
+   Light background, dark text
+   ========================================== */
+
+QDialog,
+QMessageBox,
+QInputDialog {
+    background-color: #F2EFE8;
+    color: #252A32;
+}
+
+QDialog QLabel,
+QMessageBox QLabel,
+QInputDialog QLabel {
+    color: #252A32;
+    background-color: transparent;
+}
+
+QDialog QLineEdit,
+QDialog QComboBox,
+QDialog QSpinBox,
+QDialog QDoubleSpinBox,
+QInputDialog QLineEdit {
+    background-color: #FFFFFF;
+    color: #252A32;
+    border: 1px solid #B8AA91;
+    border-radius: 7px;
+    padding: 7px;
+}
+
+QDialog QPushButton,
+QMessageBox QPushButton,
+QInputDialog QPushButton {
+    background-color: #D6C29A;
+    color: #252A32;
+    border: 1px solid #B89B63;
+    border-radius: 7px;
+    padding: 8px 16px;
+    min-width: 75px;
+    font-weight: 600;
+}
+
+QDialog QPushButton:hover,
+QMessageBox QPushButton:hover,
+QInputDialog QPushButton:hover {
+    background-color: #E5D3AD;
+}
+
+QMessageBox {
+    background-color: #F2EFE8;
+    color: #252A32;
+}
+
+QDialog QLabel#SectionTitle { color: #7A5F2A; }
+QDialog QLabel#HintText { color: #5A5F6A; }
+
+QDialog QListWidget {
+    background-color: #FFFFFF;
+    color: #252A32;
+    border: 1px solid #B8AA91;
+    border-radius: 7px;
+}
+QDialog QListWidget::item { color: #252A32; padding: 4px; }
+QDialog QListWidget::item:selected { background-color: #D6C29A; color: #252A32; }
+QDialog QCheckBox { color: #252A32; }
+QDialog QCheckBox:disabled { color: #8A8F98; }
+QDialog QSpinBox:disabled, QDialog QDoubleSpinBox:disabled {
+    background-color: #E8E4DA;
+    color: #8A8F98;
+}
+
+/* ==========================================
+   CUSTOMER ACCOUNT
+   Dark page + highlighted information cards
+   ========================================== */
+
+QWidget#CustomerAccountPage {
+    background-color: #101722;
+    color: #EAE4D8;
+}
+
+QWidget#CustomerAccountPage QLabel {
+    color: #EAE4D8;
+    background-color: transparent;
+}
+
+QWidget#CustomerAccountPage QLabel#CustomerInfoCard {
+    background-color: #29384B;
+    color: #F4E8D1;
+    border: 1px solid #B89B63;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 12pt;
+    font-weight: 600;
+}
+
+QWidget#CustomerAccountPage QLabel#HintText {
+    background-color: #202D3F;
+    color: #E5D8BC;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+QWidget#CustomerAccountPage QTableWidget {
+    background-color: #172231;
+    alternate-background-color: #202C3B;
+    color: #F4E8D1;
+    border: 1px solid #B89B63;
+    border-radius: 9px;
+    selection-background-color: #806B45;
+    selection-color: #FFFFFF;
+}
+
+QWidget#CustomerAccountPage QHeaderView::section {
+    background-color: #29384B;
+    color: #D6BC87;
+    padding: 9px;
+    border: none;
+}
+
+QWidget#CustomerAccountPage QPushButton {
+    background-color: #C6A66A;
+    color: #171B22;
+    border: 1px solid #E0C78F;
+    border-radius: 7px;
+    padding: 8px 16px;
+}
+
+/* ==========================================
+   NUTRITION ADVISOR
+   Dark background + readable panels
+   ========================================== */
+
+QDialog#NutritionAdvisorDialog {
+    background-color: #101722;
+    color: #F4E8D1;
+}
+
+QDialog#NutritionAdvisorDialog QWidget {
+    color: #F4E8D1;
+}
+
+QDialog#NutritionAdvisorDialog QLabel {
+    color: #F4E8D1;
+    background-color: transparent;
+}
+
+QDialog#NutritionAdvisorDialog QLabel#NutritionFieldLabel {
+    background-color: #29384B;
+    color: #FFFFFF;
+    border: 1px solid #B89B63;
+    border-radius: 8px;
+    padding: 9px;
+    font-weight: 600;
+}
+
+QDialog#NutritionAdvisorDialog QLineEdit,
+QDialog#NutritionAdvisorDialog QDoubleSpinBox,
+QDialog#NutritionAdvisorDialog QSpinBox {
+    background-color: #F2EFE8;
+    color: #252A32;
+    border: 1px solid #B89B63;
+    border-radius: 7px;
+    padding: 8px;
+}
+
+QDialog#NutritionAdvisorDialog QListWidget {
+    background-color: #172231;
+    color: #F4E8D1;
+    border: 1px solid #B89B63;
+    border-radius: 9px;
+    padding: 8px;
+}
+
+QDialog#NutritionAdvisorDialog QListWidget::item {
+    background-color: #29384B;
+    color: #FFFFFF;
+    border-radius: 7px;
+    padding: 11px;
+    margin: 3px;
+}
+
+QDialog#NutritionAdvisorDialog QListWidget::item:selected {
+    background-color: #806B45;
+    color: #FFFFFF;
+}
+
+/* ==========================================
+   MENUS AND TOOLTIPS
+   ========================================== */
+
+QMenu {
+    background-color: #F2EFE8;
+    color: #252A32;
+    border: 1px solid #B8AA91;
+}
+
+QMenu { padding: 4px; }
+QMenu::item { padding: 8px 28px; border-radius: 5px; }
+QMenu::item:disabled { color: #9C968A; }
+QMenu::item:selected {
+    background-color: #D6C29A;
+    color: #252A32;
+}
+
+QToolTip {
+    background-color: #F2EFE8;
+    color: #252A32;
+    border: 1px solid #B89B63;
+    padding: 5px;
+}
+/* ==========================================
+   ACCOUNT LOGIN — HIGH CONTRAST
+   ========================================== */
+
+QDialog#LoginDialog {
+    background-color: #101722;
+    color: #F4E8D1;
+}
+
+QDialog#LoginDialog QLabel {
+    color: #F4E8D1;
+    background-color: transparent;
+}
+
+QDialog#LoginDialog QLineEdit {
+    background-color: #F2EFE8;
+    color: #252A32;
+    border: 2px solid #C6A66A;
+    border-radius: 8px;
+    padding: 10px;
+    min-height: 24px;
+}
+
+QDialog#LoginDialog QPushButton {
+    background-color: #C6A66A;
+    color: #171B22;
+    border: 2px solid #E0C78F;
+    border-radius: 9px;
+    padding: 10px 18px;
+    min-height: 20px;
+    font-weight: 700;
+}
+
+QDialog#LoginDialog QPushButton:hover {
+    background-color: #E5D3AD;
+    color: #171B22;
+}
+
+QDialog#LoginDialog QLabel#SectionTitle { color: #D6BC87; }
+QDialog#LoginDialog QMessageBox QLabel,
+QDialog#NutritionAdvisorDialog QMessageBox QLabel,
+QDialog#IngredientPickerDialog QMessageBox QLabel {
+    color: #252A32;
+}
+QDialog#LoginDialog QPushButton#SecondaryButton {
+    background-color: #273447;
+    color: #E9E2D6;
+    border: 1px solid #596477;
+}
+QDialog#LoginDialog QTabBar::tab:selected { color: #E5CC96; }
+
+QDialog#NutritionAdvisorDialog QLabel#SectionTitle { color: #D6BC87; }
+QDialog#NutritionAdvisorDialog QLabel#NutritionExcludedSummary {
+    color: #F4E8D1;
+    padding: 4px 8px;
+}
+
+/* ==========================================
+   INGREDIENT PICKER
+   ========================================== */
+
+QDialog#IngredientPickerDialog {
+    background-color: #101722;
+    color: #F4E8D1;
+}
+QDialog#IngredientPickerDialog QLabel {
+    color: #F4E8D1;
+    background-color: transparent;
+}
+QDialog#IngredientPickerDialog QLabel#SectionTitle { color: #D6BC87; }
+QDialog#IngredientPickerDialog QLineEdit {
+    background-color: #F2EFE8;
+    color: #252A32;
+    border: 1px solid #B89B63;
+    border-radius: 7px;
+    padding: 8px;
+}
+QDialog#IngredientPickerDialog QListWidget {
+    background-color: #172231;
+    color: #F4E8D1;
+    border: 1px solid #B89B63;
+    border-radius: 9px;
+    padding: 6px;
+    outline: 0;
+}
+QDialog#IngredientPickerDialog QListWidget::item {
+    background-color: #1F2D40;
+    color: #F4E8D1;
+    border-radius: 7px;
+    padding: 0px 12px;
+    margin: 2px 0px;
+}
+QDialog#IngredientPickerDialog QListWidget::item:hover { background-color: #29384B; }
+QDialog#IngredientPickerDialog QListWidget::item:selected {
+    background-color: #806B45;
+    color: #FFFFFF;
+}
+
+/* ==========================================
+   RECEIPT
+   ========================================== */
+
+QDialog#ReceiptDialog QTextBrowser#ReceiptView {
+    background-color: #FFFDF7;
+    color: #252A32;
+    border: 1px solid #B8AA91;
+    border-radius: 7px;
+    padding: 10px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 10pt;
+}
+
+QWidget#CustomerAccountPage QPushButton#RowButton {
+    color: #DCC99F;
+    background-color: transparent;
+    border: 1px solid #90784F;
+    padding: 5px 14px;
 }

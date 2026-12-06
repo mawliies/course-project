@@ -3,6 +3,7 @@
 #include<vector>
 #include <string>
 #include <fstream>
+#include <ctime>
 
 class FileManager {
 private:
@@ -36,4 +37,5 @@ public:
 
     void writeLog(const std::string& action) const;
     void generateReport(const RestaurantManager& manager) const;
+    std::string buildReceipt(const RestaurantManager& manager, int orderIndex, std::time_t issuedAt) const;
 };
