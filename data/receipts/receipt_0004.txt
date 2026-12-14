@@ -1,0 +1,28 @@
+========================================
+                ARCANUM
+         CELESTIAL DINING HOUSE
+========================================
+Receipt No:   0004
+Date:         10.12.2026 16:41
+Table:        8
+Guests:       12
+Waiter:       Yermakov Maksim
+Customer:     W Allan
+----------------------------------------
+Temperance — Citrus-Cured Salmon
+  1 x 23.50                    23.50 BYN
+Death — Black Sesame & Charred Cauliflower
+  1 x 18.50                    18.50 BYN
+The Moon — Lavender & Blueberry Latte
+  1 x 8.90                      8.90 BYN
+The Frost — Venison & Blackcurrant
+  2 x 32.50                    65.00 BYN
+----------------------------------------
+Subtotal:                     115.90 BYN
+TOTAL PAID:                   115.90 BYN
+----------------------------------------
+Loyalty points earned: 115
+========================================
+   Thank you for dining with ARCANUM
+          Per aspera ad astra
+========================================

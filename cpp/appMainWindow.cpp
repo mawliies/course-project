@@ -59,14 +59,14 @@
 #include <QListWidget>
 #include <QMenu>
 #include <QToolButton>
-#include <QJsonDocument>
-#include <QJsonObject>
-#include <QJsonParseError>
+#include <QMap>
 #include <QSaveFile>
+#include <QTextStream>
 #include <QSignalBlocker>
 #include <QUuid>
 
 #include <algorithm>
+#include <numeric>
 #include <fstream>
 #include <iomanip>
 #include <sstream>
@@ -269,8 +269,10 @@ namespace {
         return QString::fromLatin1(QCryptographicHash::hash(source, QCryptographicHash::Sha256).toHex());
     }
 
-    bool readCustomerAccounts(const QString& path, QJsonObject& accounts, QString* errorMessage = nullptr) {
-        accounts = QJsonObject();
+    using CustomerAccounts = QMap<QString, QStringList>;
+
+    bool readCustomerAccounts(const QString& path, CustomerAccounts& accounts, QString* errorMessage = nullptr) {
+        accounts.clear();
         if (!QFileInfo::exists(path))
             return true;
         QFile file(path);
@@ -278,23 +280,30 @@ namespace {
             if (errorMessage) *errorMessage = file.errorString();
             return false;
         }
-        QJsonParseError parseError;
-        const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &parseError);
-        if (parseError.error != QJsonParseError::NoError || !document.isObject()) {
-            if (errorMessage) *errorMessage = QString("Invalid customer account file: %1").arg(parseError.errorString());
-            return false;
+        QTextStream input(&file);
+        while (!input.atEnd()) {
+            const QString line = input.readLine().trimmed();
+            if (line.isEmpty())
+                continue;
+            const QStringList parts = line.split(' ', Qt::SkipEmptyParts);
+            if (parts.size() != 3) {
+                if (errorMessage) *errorMessage = "Invalid customer account file: each line must be 'phone salt hash'.";
+                return false;
+            }
+            accounts.insert(parts[0], { parts[1], parts[2] });
         }
-        accounts = document.object();
         return true;
     }
 
-    bool writeCustomerAccounts(const QString& path, const QJsonObject& accounts, QString* errorMessage = nullptr) {
+    bool writeCustomerAccounts(const QString& path, const CustomerAccounts& accounts, QString* errorMessage = nullptr) {
         QSaveFile file(path);
         if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
             if (errorMessage) *errorMessage = file.errorString();
             return false;
         }
-        const QByteArray data = QJsonDocument(accounts).toJson(QJsonDocument::Indented);
+        QByteArray data;
+        for (auto it = accounts.cbegin(); it != accounts.cend(); ++it)
+            data += (it.key() + ' ' + it.value().value(0) + ' ' + it.value().value(1) + '\n').toUtf8();
         if (file.write(data) != data.size()) {
             if (errorMessage) *errorMessage = file.errorString();
             file.cancelWriting();
@@ -462,7 +471,6 @@ void AppMainWindow::openOrderPage() {
         orderPage_ = createOrderPage();
         pages_->addWidget(orderPage_);
     }
-    refreshTableOptions();
     rebuildMenuCards();
     refreshCart();
     applyCustomerSession();
@@ -484,6 +492,9 @@ QWidget* AppMainWindow::createOrderPage() {
     auto* title = heading("PLACE YOUR ORDER");
     header->addWidget(title);
     header->addStretch();
+    visitorLabel_ = new QLabel;
+    visitorLabel_->setObjectName("HintText");
+    header->addWidget(visitorLabel_);
     auto* accountButton = actionButton("MY ACCOUNT");
     connect(accountButton, &QPushButton::clicked, this, [this]() { openCustomerAccount(); });
     header->addWidget(accountButton);
@@ -491,42 +502,6 @@ QWidget* AppMainWindow::createOrderPage() {
 
     auto* columns = new QHBoxLayout;
     columns->setSpacing(16);
-
-    auto* customerPanel = makePanel();
-    customerPanel->setMinimumWidth(285);
-    customerPanel->setMaximumWidth(335);
-    auto* customerLayout = new QVBoxLayout(customerPanel);
-    customerLayout->setContentsMargins(20, 20, 20, 20);
-    customerLayout->setSpacing(12);
-    customerLayout->addWidget(heading("YOUR VISIT"));
-
-    visitorLabel_ = new QLabel;
-    visitorLabel_->setObjectName("VisitorCard");
-    visitorLabel_->setWordWrap(true);
-    customerLayout->addWidget(visitorLabel_);
-
-    auto* line = new QFrame;
-    line->setFrameShape(QFrame::HLine);
-    line->setObjectName("GoldDivider");
-    customerLayout->addWidget(line);
-    customerLayout->addWidget(heading("TABLE"));
-    customerLayout->addWidget(new QLabel("Guests"));
-    guestCountSpin_ = new QSpinBox;
-    guestCountSpin_->setRange(1, 8);
-    guestCountSpin_->setValue(2);
-    customerLayout->addWidget(guestCountSpin_);
-    customerLayout->addWidget(new QLabel("Table"));
-    tableCombo_ = new QComboBox;
-    customerLayout->addWidget(tableCombo_);
-    tableHintLabel_ = new QLabel;
-    tableHintLabel_->setObjectName("HintText");
-    tableHintLabel_->setWordWrap(true);
-    customerLayout->addWidget(tableHintLabel_);
-    customerLayout->addStretch();
-
-    connect(guestCountSpin_, qOverload<int>(&QSpinBox::valueChanged), this,
-        [this](int) { refreshTableOptions(); });
-    columns->addWidget(customerPanel);
 
     auto* catalogPanel = makePanel();
     auto* catalogLayout = new QVBoxLayout(catalogPanel);
@@ -561,27 +536,26 @@ QWidget* AppMainWindow::createOrderPage() {
         pageLayout->addWidget(scrollArea, 1);
         return page;
         };
-    auto* mainMenuPage = createMenuPage(&mainMenuCardsLayout_);
-    auto* seasonalMenuPage = new QWidget;
-    auto* seasonalPageLayout = new QVBoxLayout(seasonalMenuPage);
-    seasonalPageLayout->setContentsMargins(6, 6, 6, 6);
-    seasonalPageLayout->setSpacing(8);
-    seasonalMenuStatusLabel_ = new QLabel;
-    seasonalMenuStatusLabel_->setObjectName("HintText");
-    seasonalMenuStatusLabel_->setWordWrap(true);
-    seasonalPageLayout->addWidget(seasonalMenuStatusLabel_);
-    auto* seasonalScroll = new QScrollArea;
-    seasonalScroll->setWidgetResizable(true);
-    seasonalScroll->setFrameShape(QFrame::NoFrame);
-    auto* seasonalContent = new QWidget;
-    seasonalMenuCardsLayout_ = new QVBoxLayout(seasonalContent);
-    seasonalMenuCardsLayout_->setContentsMargins(2, 2, 6, 2);
-    seasonalMenuCardsLayout_->setSpacing(10);
-    seasonalScroll->setWidget(seasonalContent);
-    seasonalPageLayout->addWidget(seasonalScroll, 1);
-
-    menuTabs->addTab(mainMenuPage, "Main Menu");
-    menuTabs->addTab(seasonalMenuPage, "Seasonal Menu");
+    auto createSplitMenuPage = [&createMenuPage](QVBoxLayout** dishesLayout, QVBoxLayout** drinksLayout, QLabel** statusLabel) {
+        auto* page = new QWidget;
+        auto* pageLayout = new QVBoxLayout(page);
+        pageLayout->setContentsMargins(6, 6, 6, 6);
+        pageLayout->setSpacing(8);
+        if (statusLabel) {
+            *statusLabel = new QLabel;
+            (*statusLabel)->setObjectName("HintText");
+            (*statusLabel)->setWordWrap(true);
+            pageLayout->addWidget(*statusLabel);
+        }
+        auto* sectionTabs = new QTabWidget;
+        sectionTabs->setObjectName("SectionTabs");
+        sectionTabs->addTab(createMenuPage(dishesLayout), "Dishes");
+        sectionTabs->addTab(createMenuPage(drinksLayout), "Drinks");
+        pageLayout->addWidget(sectionTabs, 1);
+        return page;
+        };
+    menuTabs->addTab(createSplitMenuPage(&mainMenuCardsLayout_, &drinksMenuCardsLayout_, nullptr), "Main Menu");
+    menuTabs->addTab(createSplitMenuPage(&seasonalMenuCardsLayout_, &seasonalDrinksCardsLayout_, &seasonalMenuStatusLabel_), "Seasonal Menu");
     catalogLayout->addWidget(menuTabs, 1);
     columns->addWidget(catalogPanel, 1);
 
@@ -656,37 +630,6 @@ QWidget* AppMainWindow::createOrderPage() {
     return page;
 }
 
-void AppMainWindow::refreshTableOptions() {
-    if (!tableCombo_ || !guestCountSpin_)
-        return;
-
-    int largestCapacity = 1;
-    for (const auto& pair : manager_.getDiningRoom().getTables())
-        largestCapacity = std::max(largestCapacity, pair.second.getCapacity());
-    if (guestCountSpin_->maximum() != largestCapacity) {
-        const QSignalBlocker blocker(guestCountSpin_);
-        guestCountSpin_->setMaximum(largestCapacity);
-    }
-
-    const int previousNumber = tableCombo_->currentData().toInt();
-    tableCombo_->clear();
-    const auto available = manager_.getDiningRoom().getAvailableTables(guestCountSpin_->value());
-    for (const DiningTable* table : available) {
-        if (!table)
-            continue;
-        const QString label = QString("Table %1  •  %2 seats").arg(table->getNumber()).arg(table->getCapacity());
-        tableCombo_->addItem(label, table->getNumber());
-    }
-
-    const int previousIndex = tableCombo_->findData(previousNumber);
-    if (previousIndex >= 0)
-        tableCombo_->setCurrentIndex(previousIndex);
-
-    const bool hasTables = tableCombo_->count() > 0;
-    tableCombo_->setEnabled(hasTables);
-    tableHintLabel_->setText(hasTables ? "Only tables that fit your party are shown." : "No available table can accommodate this party size.");
-}
-
 void AppMainWindow::rebuildMenuCards() {
     auto clearCards = [](QVBoxLayout* layout) {
         if (!layout)
@@ -699,9 +642,18 @@ void AppMainWindow::rebuildMenuCards() {
         };
 
     clearCards(mainMenuCardsLayout_);
+    clearCards(drinksMenuCardsLayout_);
     clearCards(seasonalMenuCardsLayout_);
+    clearCards(seasonalDrinksCardsLayout_);
 
-    const auto mainItems = manager_.getMainMenu().getItems();
+    std::vector<const MenuObject*> dishItems;
+    std::vector<const MenuObject*> drinkItems;
+    for (const MenuObject* object : manager_.getMainMenu().getItems()) {
+        if (dynamic_cast<const Drink*>(object))
+            drinkItems.push_back(object);
+        else
+            dishItems.push_back(object);
+    }
     const auto seasonalItems = manager_.getSeasonalMenu().getItems();
     const bool seasonalAvailable = manager_.getSeasonalMenu().isAvailable();
 
@@ -729,7 +681,7 @@ void AppMainWindow::rebuildMenuCards() {
         if (!layout)
             return;
         if (items.empty()) {
-            auto* empty = new QLabel("No items are currently listed in this menu.");
+            auto* empty = new QLabel("No items are currently listed in this section.");
             empty->setObjectName("HintText");
             layout->addWidget(empty);
             layout->addStretch();
@@ -824,22 +776,30 @@ void AppMainWindow::rebuildMenuCards() {
         layout->addStretch();
         };
 
-    populate(mainItems, mainMenuCardsLayout_, true);
-    populate(seasonalItems, seasonalMenuCardsLayout_, seasonalAvailable);
+    populate(dishItems, mainMenuCardsLayout_, true);
+    populate(drinkItems, drinksMenuCardsLayout_, true);
+    std::vector<const MenuObject*> seasonalDishes;
+    std::vector<const MenuObject*> seasonalDrinks;
+    for (const MenuObject* object : seasonalItems) {
+        if (dynamic_cast<const Drink*>(object))
+            seasonalDrinks.push_back(object);
+        else
+            seasonalDishes.push_back(object);
+    }
+    populate(seasonalDishes, seasonalMenuCardsLayout_, seasonalAvailable);
+    populate(seasonalDrinks, seasonalDrinksCardsLayout_, seasonalAvailable);
 }
 
 void AppMainWindow::addToCart(const MenuObject* item, int quantity) {
     if (!item || quantity <= 0)
         return;
-
     auto found = std::find_if(cart_.begin(), cart_.end(), [item](const CartEntry& entry) {
         return entry.item == item;
-        });
+    });
     if (found == cart_.end())
         cart_.push_back({ item, quantity });
     else
         found->quantity += quantity;
-
     refreshCart();
 }
 
@@ -906,6 +866,70 @@ void AppMainWindow::refreshCart() {
     }
 }
 
+bool AppMainWindow::askGuestsAndTable(int& guestCount, int& tableNumber) {
+    int largestCapacity = 1;
+    for (const auto& pair : manager_.getDiningRoom().getTables())
+        largestCapacity = std::max(largestCapacity, pair.second.getCapacity());
+
+    QDialog dialog(this);
+    dialog.setObjectName("TableDialog");
+    dialog.setWindowTitle("Choose your table");
+    dialog.setMinimumWidth(420);
+    auto* layout = new QVBoxLayout(&dialog);
+    layout->setContentsMargins(26, 24, 26, 22);
+    layout->setSpacing(10);
+    layout->addWidget(heading("YOUR TABLE"));
+
+    layout->addWidget(new QLabel("How many guests will be dining?"));
+    auto* guestSpin = new QSpinBox;
+    guestSpin->setRange(1, largestCapacity);
+    guestSpin->setValue(std::min(2, largestCapacity));
+    layout->addWidget(guestSpin);
+
+    layout->addWidget(new QLabel("Table"));
+    auto* tableBox = new QComboBox;
+    layout->addWidget(tableBox);
+    auto* hint = new QLabel;
+    hint->setObjectName("HintText");
+    hint->setWordWrap(true);
+    layout->addWidget(hint);
+
+    auto* buttons = new QHBoxLayout;
+    auto* cancelButton = actionButton("CANCEL");
+    auto* confirmButton = actionButton("PLACE ORDER", true);
+    buttons->addWidget(cancelButton);
+    buttons->addWidget(confirmButton);
+    layout->addLayout(buttons);
+
+    auto refreshTables = [this, guestSpin, tableBox, hint, confirmButton]() {
+        tableBox->clear();
+        auto available = manager_.getDiningRoom().getAvailableTables(guestSpin->value());
+        std::sort(available.begin(), available.end(), [](const DiningTable* left, const DiningTable* right) {
+            if (left->getCapacity() != right->getCapacity())
+                return left->getCapacity() < right->getCapacity();
+            return left->getNumber() < right->getNumber();
+            });
+        for (const DiningTable* table : available)
+            if (table)
+                tableBox->addItem(QString("Table %1  •  %2 seats").arg(table->getNumber()).arg(table->getCapacity()), table->getNumber());
+        const bool hasTables = tableBox->count() > 0;
+        tableBox->setEnabled(hasTables);
+        confirmButton->setEnabled(hasTables);
+        hint->setText(hasTables ? "We suggest the most suitable free table for your party."
+            : "No free table can accommodate this party size right now.");
+        };
+    connect(guestSpin, qOverload<int>(&QSpinBox::valueChanged), &dialog, [refreshTables](int) { refreshTables(); });
+    connect(cancelButton, &QPushButton::clicked, &dialog, &QDialog::reject);
+    connect(confirmButton, &QPushButton::clicked, &dialog, &QDialog::accept);
+    refreshTables();
+
+    if (dialog.exec() != QDialog::Accepted || tableBox->currentIndex() < 0)
+        return false;
+    guestCount = guestSpin->value();
+    tableNumber = tableBox->currentData().toInt();
+    return true;
+}
+//
 void AppMainWindow::handleCheckout() {
     auto* client = dynamic_cast<Client*>(manager_.findPerson(currentCustomerPhone_.toStdString()));
     if (!client) {
@@ -917,16 +941,17 @@ void AppMainWindow::handleCheckout() {
         QMessageBox::warning(this, "Your basket is empty", "Add at least one menu item.");
         return;
     }
-    if (!tableCombo_ || tableCombo_->currentIndex() < 0) {
-        QMessageBox::warning(this, "No table selected", "Choose an available table that fits your party size.");
+
+    int guestCount = 0;
+    int tableNumber = 0;
+    if (!askGuestsAndTable(guestCount, tableNumber))
         return;
-    }
 
     const std::string phone = currentCustomerPhone_.toStdString();
     int newOrderIndex = -1;
     int redeemedPointsDeducted = 0;
     try {
-        Order order(phone, OrderStatus::Draft, guestCountSpin_->value());
+        Order order(phone, OrderStatus::Draft, guestCount);
         for (const CartEntry& entry : cart_)
             if (entry.item)
                 order.addItem(*entry.item, entry.quantity);
@@ -942,7 +967,7 @@ void AppMainWindow::handleCheckout() {
 
         manager_.addOrder(order);
         newOrderIndex = manager_.getOrdersCount() - 1;
-        manager_.assignTableToOrder(newOrderIndex, tableCombo_->currentData().toInt());
+        manager_.assignTableToOrder(newOrderIndex, tableNumber);
         const std::string waiterPhone = manager_.assignRandomWaiterToOrder(newOrderIndex);
         manager_.setOrderStatus(newOrderIndex, OrderStatus::New);
 
@@ -952,19 +977,10 @@ void AppMainWindow::handleCheckout() {
         QString waiterLine;
         if (const Person* waiter = manager_.findPerson(waiterPhone))
             waiterLine = "\nYour waiter: " + q(waiter->getFullName());
-        QMessageBox::information(this, "Order confirmed",
-            QString("Your order has been placed!\n\nOrder number: %1\nTable: %2\nGuests: %3%4\nTotal: %5\n\nThank you for choosing ARCANUM.")
-            .arg(newOrderIndex + 1)
-            .arg(tableCombo_->currentData().toInt())
-            .arg(guestCountSpin_->value())
-            .arg(waiterLine)
-            .arg(money(order.calculatePayableTotal())));
-
+        QMessageBox::information(this, "Order confirmed", QString("Your order has been placed!\n\nOrder number: %1\nTable: %2\nGuests: %3%4\nTotal: %5\n\nThank you for choosing ARCANUM.").arg(newOrderIndex + 1).arg(tableNumber).arg(guestCount).arg(waiterLine).arg(money(order.calculatePayableTotal())));
         cart_.clear();
         if (redeemPointsSpin_)
             redeemPointsSpin_->setValue(0);
-        guestCountSpin_->setValue(2);
-        refreshTableOptions();
         refreshCart();
         refreshCustomerProfile();
     }
@@ -978,7 +994,7 @@ void AppMainWindow::handleCheckout() {
         QMessageBox::critical(this, "Could not place order", QString::fromUtf8(error.what()));
     }
 }
-
+//
 void AppMainWindow::openManagerLogin() {
     QDialog dialog(this);
     dialog.setObjectName("LoginDialog");
@@ -1220,7 +1236,22 @@ void AppMainWindow::refreshManagerOrders() {
         return;
     managerOrdersTable_->setRowCount(0);
     const auto& orders = manager_.getOrders();
-    for (int index = 0; index < static_cast<int>(orders.size()); ++index) {
+    auto statusRank = [](OrderStatus status) {
+        switch (status) {
+        case OrderStatus::New: return 0;
+        case OrderStatus::Ready: return 1;
+        case OrderStatus::Preparing: return 2;
+        case OrderStatus::Served: return 3;
+        case OrderStatus::Cancelled: return 4;
+        default: return 5;
+        }
+        };
+    std::vector<int> displayOrder(orders.size());
+    std::iota(displayOrder.begin(), displayOrder.end(), 0);
+    std::stable_sort(displayOrder.begin(), displayOrder.end(), [&](int left, int right) {
+        return statusRank(orders[static_cast<std::size_t>(left)].getStatus()) < statusRank(orders[static_cast<std::size_t>(right)].getStatus());
+        });
+    for (const int index : displayOrder) {
         const Order& order = orders[static_cast<std::size_t>(index)];
         const OrderStatus status = order.getStatus();
         const int row = managerOrdersTable_->rowCount();
@@ -1644,8 +1675,7 @@ void AppMainWindow::applyCustomerSession() {
             : QString("SIGN IN OR CREATE AN ACCOUNT TO PLACE AN ORDER"));
     if (visitorLabel_)
         visitorLabel_->setText(client
-            ? QString("<b>%1</b><br><span style=\"color:#A9A69F; font-weight:400;\">%2</span>")
-            .arg(q(client->getFullName()).toHtmlEscaped(), currentCustomerPhone_.toHtmlEscaped())
+            ? QString("Signed in as %1  •  %2").arg(q(client->getFullName()), currentCustomerPhone_)
             : QString());
     refreshCart();
 }
@@ -1734,14 +1764,14 @@ bool AppMainWindow::showCustomerAuthDialog() {
                     QMessageBox::warning(&dialog, "Invalid phone number", "Enter a phone number in the format +375XXXXXXXXX.");
                     return;
                 }
-                QJsonObject accounts;
-                if (!readCustomerAccounts(QDir(dataDirectory_).absoluteFilePath("customer_accounts.json"), accounts, &errorMessage)) {
+                CustomerAccounts accounts;
+                if (!readCustomerAccounts(QDir(dataDirectory_).absoluteFilePath("customer_accounts.txt"), accounts, &errorMessage)) {
                     QMessageBox::critical(&dialog, "Account file error", errorMessage);
                     return;
                 }
-                const QJsonObject record = accounts.value(phone).toObject();
-                const QString salt = record.value("salt").toString();
-                const QString storedHash = record.value("hash").toString();
+                const QStringList record = accounts.value(phone);
+                const QString salt = record.value(0);
+                const QString storedHash = record.value(1);
                 auto* client = dynamic_cast<Client*>(manager_.findPerson(phone.toStdString()));
                 if (!client || salt.isEmpty() || storedHash.isEmpty()
                     || customerPasswordHash(salt, password) != storedHash) {
@@ -1775,8 +1805,8 @@ bool AppMainWindow::showCustomerAuthDialog() {
                 QMessageBox::warning(&dialog, "Password mismatch", "The passwords do not match.");
                 return;
             }
-            QJsonObject accounts;
-            const QString accountPath = QDir(dataDirectory_).absoluteFilePath("customer_accounts.json");
+            CustomerAccounts accounts;
+            const QString accountPath = QDir(dataDirectory_).absoluteFilePath("customer_accounts.txt");
             if (!readCustomerAccounts(accountPath, accounts, &errorMessage)) {
                 QMessageBox::critical(&dialog, "Account file error", errorMessage);
                 return;
@@ -1813,10 +1843,7 @@ bool AppMainWindow::showCustomerAuthDialog() {
                 }
             }
             const QString salt = QUuid::createUuid().toString(QUuid::WithoutBraces);
-            QJsonObject record;
-            record.insert("salt", salt);
-            record.insert("hash", customerPasswordHash(salt, password));
-            accounts.insert(phone, record);
+            accounts.insert(phone, { salt, customerPasswordHash(salt, password) });
             if (!writeCustomerAccounts(accountPath, accounts, &errorMessage)) {
                 if (newClientCreated) {
                     try { manager_.removePerson(phone.toStdString()); }

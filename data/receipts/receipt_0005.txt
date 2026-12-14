@@ -1,0 +1,27 @@
+========================================
+                ARCANUM
+         CELESTIAL DINING HOUSE
+========================================
+Receipt No:   0005
+Date:         09.12.2026 17:50
+Table:        1
+Guests:       1
+Waiter:       Romanova Olga
+Customer:     Zhvirblia Daria
+----------------------------------------
+The Frost — Venison & Blackcurrant
+  1 x 32.50                    32.50 BYN
+Aurora Borealis — Cranberry, Blood Orange & Thyme
+  1 x 9.50                      9.50 BYN
+The Moon — Lavender & Blueberry Latte
+  1 x 8.90                      8.90 BYN
+----------------------------------------
+Subtotal:                      50.90 BYN
+Loyalty discount (100 pts):    -1.00 BYN
+TOTAL PAID:                    49.90 BYN
+----------------------------------------
+Loyalty points earned: 49
+========================================
+   Thank you for dining with ARCANUM
+          Per aspera ad astra
+========================================

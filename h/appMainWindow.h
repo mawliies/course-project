@@ -48,10 +48,10 @@ private:
     QPushButton* welcomeAccountButton_ = nullptr;
     QLabel* welcomeStatusLabel_ = nullptr;
     QLabel* visitorLabel_ = nullptr;
-    QSpinBox* guestCountSpin_ = nullptr;
-    QComboBox* tableCombo_ = nullptr;
     QVBoxLayout* mainMenuCardsLayout_ = nullptr;
+    QVBoxLayout* drinksMenuCardsLayout_ = nullptr;
     QVBoxLayout* seasonalMenuCardsLayout_ = nullptr;
+    QVBoxLayout* seasonalDrinksCardsLayout_ = nullptr;
     QLabel* seasonalMenuStatusLabel_ = nullptr;
     QTableWidget* cartTable_ = nullptr;
     QLabel* totalLabel_ = nullptr;
@@ -59,7 +59,6 @@ private:
     QLabel* payableTotalLabel_ = nullptr;
     QLabel* bonusAvailabilityLabel_ = nullptr;
     QSpinBox* redeemPointsSpin_ = nullptr;
-    QLabel* tableHintLabel_ = nullptr;
     std::vector<CartEntry> cart_;
 
     QTableWidget* managerOrdersTable_ = nullptr;
@@ -90,7 +89,7 @@ private:
     void showReceipt(int orderIndex);
     QString receiptPath(int orderIndex) const;
     void showAboutDialog();
-    void refreshTableOptions();
+    bool askGuestsAndTable(int& guestCount, int& tableNumber);
     void rebuildMenuCards();
     void addToCart(const MenuObject* item, int quantity);
     void refreshCart();
@@ -110,8 +109,7 @@ private:
 
     void addMenuItemFromAdmin(bool seasonal);
     void removeMenuItem(const QString& name, bool seasonal);
-    bool verifyManagerCredentials(const QString& username,
-        const QString& password) const;
+    bool verifyManagerCredentials(const QString& username, const QString& password) const;
     bool persist(const QString& action, bool generateReport = false);
     void returnToWelcome();
 };

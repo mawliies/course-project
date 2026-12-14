@@ -1,13 +1,13 @@
 ========================================
          RESTAURANT REPORT
 ========================================
-Generated: 2026-12-06 20:01:31
+Generated: 2026-12-10 16:47:04
 
 ========================================
           INGREDIENT CATALOG
 ========================================
-Total ingredients: 71
-Next available ID: 72
+Total ingredients: 82
+Next available ID: 83
 
 ID: 1
 Name: Beef
@@ -648,6 +648,105 @@ Nutrition per 100 units:
   Fats: 0.00
   Carbs: 68.00
 ----------------------------------------
+ID: 72
+Name: Salmon
+Unit: g
+Nutrition per 100 units:
+  Calories: 208.00
+  Proteins: 20.00
+  Fats: 13.00
+  Carbs: 0.00
+----------------------------------------
+ID: 73
+Name: Cauliflower
+Unit: g
+Nutrition per 100 units:
+  Calories: 25.00
+  Proteins: 1.90
+  Fats: 0.30
+  Carbs: 5.00
+----------------------------------------
+ID: 74
+Name: Black Sesame
+Unit: g
+Nutrition per 100 units:
+  Calories: 573.00
+  Proteins: 17.70
+  Fats: 49.70
+  Carbs: 23.40
+----------------------------------------
+ID: 75
+Name: Venison
+Unit: g
+Nutrition per 100 units:
+  Calories: 158.00
+  Proteins: 30.00
+  Fats: 3.20
+  Carbs: 0.00
+----------------------------------------
+ID: 76
+Name: Goat Cheese
+Unit: g
+Nutrition per 100 units:
+  Calories: 364.00
+  Proteins: 22.00
+  Fats: 30.00
+  Carbs: 0.10
+----------------------------------------
+ID: 77
+Name: Blue Cheese
+Unit: g
+Nutrition per 100 units:
+  Calories: 353.00
+  Proteins: 21.00
+  Fats: 29.00
+  Carbs: 2.30
+----------------------------------------
+ID: 78
+Name: Caramel
+Unit: g
+Nutrition per 100 units:
+  Calories: 382.00
+  Proteins: 4.60
+  Fats: 8.00
+  Carbs: 77.00
+----------------------------------------
+ID: 79
+Name: Dark Chocolate
+Unit: g
+Nutrition per 100 units:
+  Calories: 546.00
+  Proteins: 4.90
+  Fats: 31.00
+  Carbs: 61.00
+----------------------------------------
+ID: 80
+Name: Thyme
+Unit: g
+Nutrition per 100 units:
+  Calories: 101.00
+  Proteins: 5.60
+  Fats: 1.70
+  Carbs: 24.00
+----------------------------------------
+ID: 81
+Name: Pumpkin
+Unit: g
+Nutrition per 100 units:
+  Calories: 26.00
+  Proteins: 1.00
+  Fats: 0.10
+  Carbs: 6.50
+----------------------------------------
+ID: 82
+Name: Porcini
+Unit: g
+Nutrition per 100 units:
+  Calories: 33.00
+  Proteins: 3.70
+  Fats: 0.40
+  Carbs: 3.30
+----------------------------------------
 
 ========================================
               MAIN MENU
@@ -702,11 +801,11 @@ Weight: 260 g
 Recipe portions: 1
 Recipe ingredients:
   Cream (ID: 4) - 100.00
-  Truffle (ID: 25) - 80.00
-  Scallop (ID: 26) - 8.00
-  Hazelnut (ID: 27) - 35.00
-  Lobster (ID: 28) - 12.00
+  Scallop (ID: 26) - 80.00
+  Truffle (ID: 25) - 10.00
   Butter (ID: 17) - 8.00
+  Onion (ID: 18) - 25.00
+  Hazelnut (ID: 27) - 15.00
 ----------------------------------------
 Type: Dish
 Name: The Empress — Saffron Lobster Ravioli
@@ -717,8 +816,8 @@ Weight: 300 g
 Recipe portions: 1
 Recipe ingredients:
   Pasta (ID: 8) - 85.00
-  Saffron (ID: 29) - 90.00
-  Duck Breast (ID: 30) - 3.00
+  Lobster (ID: 28) - 90.00
+  Saffron (ID: 29) - 0.50
   Cream (ID: 4) - 40.00
   Butter (ID: 17) - 12.00
   Lemon (ID: 9) - 8.00
@@ -731,11 +830,11 @@ Cooking time: 30 min
 Weight: 320 g
 Recipe portions: 1
 Recipe ingredients:
-  Carrot (ID: 31) - 180.00
-  Red Wine (ID: 32) - 70.00
-  Lamb (ID: 33) - 80.00
+  Duck Breast (ID: 30) - 170.00
+  Juniper (ID: 48) - 3.00
+  Carrot (ID: 31) - 60.00
   Parsnip (ID: 34) - 35.00
-  Blackcurrant (ID: 35) - 4.00
+  Red Wine (ID: 32) - 40.00
   Butter (ID: 17) - 10.00
 ----------------------------------------
 Type: Dish
@@ -747,11 +846,12 @@ Weight: 300 g
 Recipe portions: 1
 Recipe ingredients:
   Pasta (ID: 8) - 90.00
-  Mushroom (ID: 3) - 70.00
-  Raspberry (ID: 36) - 45.00
+  Porcini (ID: 82) - 60.00
+  Chestnut (ID: 52) - 40.00
   Cream (ID: 4) - 40.00
-  Cheese (ID: 7) - 18.00
+  Parmesan (ID: 49) - 18.00
   Onion (ID: 18) - 15.00
+  Butter (ID: 17) - 10.00
 ----------------------------------------
 Type: Dish
 Name: The Lovers — Dark Chocolate & Raspberry
@@ -761,12 +861,11 @@ Cooking time: 14 min
 Weight: 160 g
 Recipe portions: 1
 Recipe ingredients:
-  Cocoa (ID: 14) - 35.00
-  Vanilla (ID: 37) - 55.00
-  Lychee (ID: 38) - 30.00
-  Almond (ID: 39) - 25.00
-  Lavender (ID: 40) - 12.00
+  Dark Chocolate (ID: 79) - 40.00
+  Raspberry (ID: 36) - 60.00
+  Cream (ID: 4) - 40.00
   Butter (ID: 17) - 10.00
+  Sugar (ID: 15) - 10.00
 ----------------------------------------
 Type: Dish
 Name: The Chariot — Herb-Crusted Lamb
@@ -776,12 +875,13 @@ Cooking time: 32 min
 Weight: 330 g
 Recipe portions: 1
 Recipe ingredients:
-  Blueberry (ID: 41) - 190.00
-  Passionfruit (ID: 42) - 90.00
-  Orange (ID: 43) - 45.00
-  Blackcurrant (ID: 35) - 20.00
-  Pear (ID: 44) - 25.00
+  Lamb (ID: 33) - 190.00
+  Rosemary (ID: 45) - 8.00
+  Thyme (ID: 80) - 5.00
+  Carrot (ID: 31) - 60.00
   Butter (ID: 17) - 12.00
+  Red Wine (ID: 32) - 30.00
+  Parsnip (ID: 34) - 25.00
 ----------------------------------------
 Type: Dish
 Name: Strength — Beetroot, Goat Cheese & Pomegranate
@@ -791,10 +891,11 @@ Cooking time: 15 min
 Weight: 230 g
 Recipe portions: 1
 Recipe ingredients:
-  Rosemary (ID: 45) - 110.00
-  Cheese (ID: 7) - 45.00
-  Cinnamon (ID: 46) - 35.00
+  Beetroot (ID: 50) - 110.00
+  Goat Cheese (ID: 76) - 45.00
+  Pomegranate (ID: 51) - 35.00
   Green Apple (ID: 20) - 18.00
+  Hazelnut (ID: 27) - 10.00
   Butter (ID: 17) - 8.00
 ----------------------------------------
 Type: Dish
@@ -806,8 +907,8 @@ Weight: 240 g
 Recipe portions: 1
 Recipe ingredients:
   Flour (ID: 16) - 45.00
-  Tomato (ID: 6) - 90.00
-  Scallop (ID: 26) - 6.00
+  Celeriac (ID: 61) - 90.00
+  Truffle (ID: 25) - 8.00
   Cheese (ID: 7) - 25.00
   Butter (ID: 17) - 20.00
   Onion (ID: 18) - 12.00
@@ -820,9 +921,10 @@ Cooking time: 12 min
 Weight: 220 g
 Recipe portions: 1
 Recipe ingredients:
-  Star Anise (ID: 47) - 120.00
-  Cheese (ID: 7) - 40.00
-  Juniper (ID: 48) - 15.00
+  Pear (ID: 44) - 120.00
+  Blue Cheese (ID: 77) - 40.00
+  Hazelnut (ID: 27) - 15.00
+  Honey (ID: 60) - 10.00
   Parmesan (ID: 49) - 8.00
   Butter (ID: 17) - 8.00
 ----------------------------------------
@@ -834,12 +936,12 @@ Cooking time: 29 min
 Weight: 310 g
 Recipe portions: 1
 Recipe ingredients:
-  Beef (ID: 1) - 160.00
-  Beetroot (ID: 50) - 45.00
-  Blackcurrant (ID: 35) - 5.00
-  Duck Breast (ID: 30) - 3.00
-  Passionfruit (ID: 42) - 60.00
+  Venison (ID: 75) - 170.00
+  Cranberry (ID: 53) - 45.00
+  Juniper (ID: 48) - 3.00
+  Potato (ID: 2) - 60.00
   Butter (ID: 17) - 10.00
+  Red Wine (ID: 32) - 25.00
 ----------------------------------------
 Type: Dish
 Name: The Hanged Man — Slow-Braised Short Rib
@@ -863,11 +965,12 @@ Cooking time: 20 min
 Weight: 280 g
 Recipe portions: 1
 Recipe ingredients:
-  Chestnut (ID: 52) - 160.00
-  Hazelnut (ID: 27) - 65.00
-  Cranberry (ID: 53) - 18.00
+  Cauliflower (ID: 73) - 180.00
+  Black Sesame (ID: 74) - 20.00
+  Hazelnut (ID: 27) - 20.00
+  Cranberry (ID: 53) - 15.00
+  Onion (ID: 18) - 25.00
   Butter (ID: 17) - 10.00
-  Scallop (ID: 26) - 5.00
 ----------------------------------------
 Type: Dish
 Name: Temperance — Citrus-Cured Salmon
@@ -877,11 +980,12 @@ Cooking time: 14 min
 Weight: 220 g
 Recipe portions: 1
 Recipe ingredients:
-  Sea Bass (ID: 19) - 130.00
+  Salmon (ID: 72) - 130.00
   Yuzu (ID: 21) - 15.00
-  Truffle (ID: 25) - 35.00
+  Orange (ID: 43) - 20.00
   Cucumber (ID: 22) - 20.00
   Pomegranate (ID: 51) - 3.00
+  Lemon (ID: 9) - 10.00
 ----------------------------------------
 Type: Dish
 Name: The Devil — Coffee, Cocoa & Smoked Caramel
@@ -891,12 +995,12 @@ Cooking time: 12 min
 Weight: 150 g
 Recipe portions: 1
 Recipe ingredients:
+  Coffee (ID: 12) - 40.00
   Cocoa (ID: 14) - 28.00
-  Blueberry (ID: 41) - 20.00
+  Caramel (ID: 78) - 25.00
   Milk (ID: 13) - 45.00
-  Sugar (ID: 15) - 12.00
-  Butter (ID: 17) - 12.00
-  Almond (ID: 39) - 3.00
+  Sugar (ID: 15) - 8.00
+  Butter (ID: 17) - 8.00
 ----------------------------------------
 Type: Dish
 Name: The Tower — Charcoal-Roasted Cauliflower
@@ -906,11 +1010,12 @@ Cooking time: 22 min
 Weight: 290 g
 Recipe portions: 1
 Recipe ingredients:
-  Chestnut (ID: 52) - 180.00
+  Cauliflower (ID: 73) - 200.00
   Tomato (ID: 6) - 45.00
-  Scallop (ID: 26) - 8.00
-  Hazelnut (ID: 27) - 30.00
+  Hazelnut (ID: 27) - 20.00
   Cranberry (ID: 53) - 15.00
+  Onion (ID: 18) - 10.00
+  Butter (ID: 17) - 10.00
 ----------------------------------------
 Type: Dish
 Name: The Star — Vanilla, Lychee & Yuzu Cloud
@@ -920,11 +1025,11 @@ Cooking time: 12 min
 Weight: 145 g
 Recipe portions: 1
 Recipe ingredients:
-  Lychee (ID: 38) - 45.00
-  Ginger (ID: 54) - 65.00
+  Lychee (ID: 38) - 65.00
+  Vanilla (ID: 37) - 5.00
   Yuzu (ID: 21) - 8.00
-  Lavender (ID: 40) - 20.00
-  Pistachio (ID: 55) - 2.00
+  Cream (ID: 4) - 50.00
+  Sugar (ID: 15) - 10.00
 ----------------------------------------
 Type: Drink
 Name: The Moon — Lavender & Blueberry Latte
@@ -934,9 +1039,10 @@ Volume: 300 ml
 Temperature: Hot
 Recipe portions: 1
 Recipe ingredients:
-  White Chocolate (ID: 56) - 2.00
-  Sparkling Water (ID: 57) - 25.00
-  Milk (ID: 13) - 180.00
+  Milk (ID: 13) - 200.00
+  Coffee (ID: 12) - 60.00
+  Blueberry (ID: 41) - 30.00
+  Lavender (ID: 40) - 2.00
   Sugar (ID: 15) - 8.00
 ----------------------------------------
 Type: Drink
@@ -947,11 +1053,12 @@ Volume: 280 ml
 Temperature: Cold
 Recipe portions: 1
 Recipe ingredients:
-  Tonic (ID: 58) - 45.00
-  Espresso (ID: 59) - 70.00
+  Passionfruit (ID: 42) - 70.00
+  Tonic (ID: 58) - 100.00
+  Sparkling Water (ID: 57) - 80.00
   Yuzu (ID: 21) - 8.00
   Lemon (ID: 9) - 10.00
-  Sugar (ID: 15) - 8.00
+  Honey (ID: 60) - 12.00
 ----------------------------------------
 Type: Dish
 Name: Judgement — Blood Orange & Rosemary Tart
@@ -962,8 +1069,8 @@ Weight: 150 g
 Recipe portions: 1
 Recipe ingredients:
   Flour (ID: 16) - 40.00
-  Honey (ID: 60) - 55.00
-  Celeriac (ID: 61) - 8.00
+  Blood Orange (ID: 64) - 55.00
+  Rosemary (ID: 45) - 2.00
   Butter (ID: 17) - 18.00
   Sugar (ID: 15) - 16.00
 ----------------------------------------
@@ -975,10 +1082,11 @@ Cooking time: 14 min
 Weight: 165 g
 Recipe portions: 1
 Recipe ingredients:
-  Star Anise (ID: 47) - 65.00
-  Potato Starch (ID: 62) - 30.00
-  Lychee (ID: 38) - 35.00
-  Lavender (ID: 40) - 15.00
+  Pear (ID: 44) - 70.00
+  Pistachio (ID: 55) - 25.00
+  Potato Starch (ID: 62) - 20.00
+  Cream (ID: 4) - 30.00
+  Sugar (ID: 15) - 10.00
   Butter (ID: 17) - 10.00
 ----------------------------------------
 
@@ -993,11 +1101,11 @@ Cooking time: 28 min
 Weight: 310 g
 Recipe portions: 1
 Recipe ingredients:
-  Beef (ID: 1) - 165.00
+  Venison (ID: 75) - 165.00
   Blackcurrant (ID: 35) - 50.00
-  Duck Breast (ID: 30) - 4.00
-  Passionfruit (ID: 42) - 80.00
+  Potato (ID: 2) - 70.00
   Butter (ID: 17) - 10.00
+  Red Wine (ID: 32) - 15.00
 ----------------------------------------
 Type: Dish
 Name: Solstice — Saffron Pumpkin Velouté
@@ -1007,11 +1115,11 @@ Cooking time: 18 min
 Weight: 260 g
 Recipe portions: 1
 Recipe ingredients:
-  Cream (ID: 4) - 90.00
-  Fennel (ID: 63) - 150.00
-  Duck Breast (ID: 30) - 2.00
+  Pumpkin (ID: 81) - 150.00
+  Cream (ID: 4) - 60.00
+  Saffron (ID: 29) - 0.40
   Butter (ID: 17) - 12.00
-  Hazelnut (ID: 27) - 20.00
+  Onion (ID: 18) - 25.00
 ----------------------------------------
 Type: Dish
 Name: Midnight Arcana — Truffle Potato Mille-Feuille
@@ -1022,8 +1130,9 @@ Weight: 250 g
 Recipe portions: 1
 Recipe ingredients:
   Potato (ID: 2) - 150.00
-  Scallop (ID: 26) - 8.00
+  Truffle (ID: 25) - 8.00
   Cream (ID: 4) - 35.00
+  Flour (ID: 16) - 25.00
   Cheese (ID: 7) - 20.00
   Butter (ID: 17) - 15.00
 ----------------------------------------
@@ -1035,11 +1144,12 @@ Cooking time: 15 min
 Weight: 170 g
 Recipe portions: 1
 Recipe ingredients:
-  Star Anise (ID: 47) - 90.00
-  Raspberry (ID: 36) - 35.00
-  Juniper (ID: 48) - 2.00
-  Parmesan (ID: 49) - 1.00
-  Lychee (ID: 38) - 20.00
+  Pear (ID: 44) - 90.00
+  Chestnut (ID: 52) - 40.00
+  Cinnamon (ID: 46) - 2.00
+  Star Anise (ID: 47) - 1.00
+  Butter (ID: 17) - 12.00
+  Sugar (ID: 15) - 10.00
 ----------------------------------------
 Type: Drink
 Name: Aurora Borealis — Cranberry, Blood Orange & Thyme
@@ -1049,11 +1159,11 @@ Volume: 250 ml
 Temperature: Cold
 Recipe portions: 1
 Recipe ingredients:
-  Beetroot (ID: 50) - 35.00
-  Honey (ID: 60) - 65.00
-  Celeriac (ID: 61) - 3.00
-  Yuzu (ID: 21) - 8.00
+  Cranberry (ID: 53) - 40.00
   Blood Orange (ID: 64) - 160.00
+  Thyme (ID: 80) - 1.00
+  Honey (ID: 60) - 15.00
+  Sparkling Water (ID: 57) - 40.00
 ----------------------------------------
 Type: Drink
 Name: Black Moon — Cardamom Mocha
@@ -1063,9 +1173,9 @@ Volume: 250 ml
 Temperature: Hot
 Recipe portions: 1
 Recipe ingredients:
-  Clove (ID: 65) - 35.00
+  Milk (ID: 13) - 150.00
+  Coffee (ID: 12) - 50.00
   Cocoa (ID: 14) - 12.00
-  Milk (ID: 13) - 180.00
   Cardamom (ID: 66) - 2.00
   Sugar (ID: 15) - 8.00
 ----------------------------------------
@@ -1077,11 +1187,12 @@ Cooking time: 14 min
 Weight: 155 g
 Recipe portions: 1
 Recipe ingredients:
-  Cocoa Butter (ID: 67) - 35.00
-  Potato Starch (ID: 62) - 25.00
-  Lychee (ID: 38) - 35.00
-  Milk (ID: 13) - 30.00
+  White Chocolate (ID: 56) - 40.00
+  Pistachio (ID: 55) - 25.00
+  Cream (ID: 4) - 50.00
   Butter (ID: 17) - 10.00
+  Sugar (ID: 15) - 10.00
+  Potato Starch (ID: 62) - 10.00
 ----------------------------------------
 Type: Drink
 Name: Winter Solstice — Ginger, Honey & Star Anise
@@ -1091,19 +1202,20 @@ Volume: 280 ml
 Temperature: Cold
 Recipe portions: 1
 Recipe ingredients:
-  Gold Leaf (ID: 68) - 8.00
-  Edible Flowers (ID: 69) - 18.00
-  Black Tea (ID: 70) - 2.00
-  Yuzu (ID: 21) - 10.00
-  Blood Orange (ID: 64) - 180.00
+  Water (ID: 11) - 220.00
+  Black Tea (ID: 70) - 3.00
+  Ginger (ID: 54) - 15.00
+  Honey (ID: 60) - 30.00
+  Star Anise (ID: 47) - 1.00
+  Lemon (ID: 9) - 10.00
 ----------------------------------------
 
 ========================================
               DINING ROOM
 ========================================
 Total tables: 8
-Available tables: 8
-Occupied tables: 0
+Available tables: 7
+Occupied tables: 1
 
 Table #1
 Capacity: 2
@@ -1132,8 +1244,8 @@ Status: Available
 ----------------------------------------
 Table #6
 Capacity: 6
-Occupied seats: 0
-Status: Available
+Occupied seats: 6
+Status: Occupied
 ----------------------------------------
 Table #7
 Capacity: 8
@@ -1149,7 +1261,7 @@ Status: Available
 ========================================
                 PEOPLE
 ========================================
-Total people: 17
+Total people: 15
 
 
 Name: Lipai Ann Alexandrovna
@@ -1159,17 +1271,7 @@ Bonus point: 74
 
 Name: Zhvirblia Daria
 Phone number: +375293953788
-Bonus point: 32
-
-
-Name: TEST Test 123
-Phone number: +375333953488
-Bonus point: 0
-
-
-Name: aa aaa a
-Phone number: +375333333333
-Bonus point: 0
+Bonus point: 58
 
 
 Name: Vetrova Mira
@@ -1212,11 +1314,6 @@ Phone number: +375291110008
 Bonus point: 10
 
 
-Name: ghjg ghjghjggh
-Phone number: +375299874563
-Bonus point: 0
-
-
 Name: Kuzmina Anna
 Phone number: +375447770001
 The shift: Day
@@ -1237,142 +1334,137 @@ Phone number: +375447770004
 The shift: Evening
 Actual work position: Waiter
 
+Name: W Allan
+Phone number: +375336767666
+Bonus point: 115
+
+
 ========================================
                 ORDERS
 ========================================
-Total orders: 7
+Total orders: 6
 
 Order #1
 Client phone: +375293953788
-Waiter phone: +375447770003
+Waiter phone: +375447770001
 Status: Served
 Items:
-  Solar Steak
+  The Fool — Sea Bass, Yuzu & Green Apple
     Amount: 2
-    Price at order: 24.90
-    Subtotal: 49.80
-  Moonlight Cream Soup
+    Price at order: 22.50
+    Subtotal: 45.00
+  The Moon — Lavender & Blueberry Latte
     Amount: 2
-    Price at order: 12.50
-    Subtotal: 25.00
-Subtotal: 74.80
+    Price at order: 8.90
+    Subtotal: 17.80
+Subtotal: 62.80
 Loyalty points redeemed: 0
 Loyalty discount: 0.00
-Amount due: 74.80
+Amount due: 62.80
 ----------------------------------------
 Order #2
 Client phone: +375293953788
 Waiter phone: +375447770003
 Status: Cancelled
 Items:
-  Comet
+  Black Moon — Cardamom Mocha
     Amount: 1
-    Price at order: 6.50
-    Subtotal: 6.50
-  Northern Lights
+    Price at order: 8.90
+    Subtotal: 8.90
+  Aurora Borealis — Cranberry, Blood Orange & Thyme
     Amount: 1
-    Price at order: 8.50
-    Subtotal: 8.50
-Subtotal: 15.00
+    Price at order: 9.50
+    Subtotal: 9.50
+Subtotal: 18.40
 Loyalty points redeemed: 0
 Loyalty discount: 0.00
-Amount due: 15.00
+Amount due: 18.40
 ----------------------------------------
 Order #3
 Client phone: +375293953788
-Waiter phone: +375447770003
-Status: Cancelled
-Items:
-  Solar Steak
-    Amount: 1
-    Price at order: 24.90
-    Subtotal: 24.90
-  Milky Way Pasta
-    Amount: 1
-    Price at order: 19.90
-    Subtotal: 19.90
-  Winter Solstice
-    Amount: 1
-    Price at order: 10.50
-    Subtotal: 10.50
-Subtotal: 55.30
-Loyalty points redeemed: 0
-Loyalty discount: 0.00
-Amount due: 55.30
-----------------------------------------
-Order #4
-Client phone: +375333953488
-Waiter phone: +375447770001
-Status: Cancelled
-Items:
-  Milky Way Pasta
-    Amount: 3
-    Price at order: 19.90
-    Subtotal: 59.70
-  Dark Matter
-    Amount: 2
-    Price at order: 7.50
-    Subtotal: 15.00
-  Comet
-    Amount: 4
-    Price at order: 6.50
-    Subtotal: 26.00
-Subtotal: 100.70
-Loyalty points redeemed: 0
-Loyalty discount: 0.00
-Amount due: 100.70
-----------------------------------------
-Order #5
-Client phone: +375299874563
-Waiter phone: +375447770001
-Status: Cancelled
-Items:
-  The Fool — Sea Bass, Yuzu & Green Apple
-    Amount: 3
-    Price at order: 22.50
-    Subtotal: 67.50
-  The Frost — Venison & Blackcurrant
-    Amount: 2
-    Price at order: 32.50
-    Subtotal: 65.00
-Subtotal: 132.50
-Loyalty points redeemed: 0
-Loyalty discount: 0.00
-Amount due: 132.50
-----------------------------------------
-Order #6
-Client phone: +375293953788
-Waiter phone: +375447770001
+Waiter phone: +375447770002
 Status: Served
 Items:
-  The Fool — Sea Bass, Yuzu & Green Apple
+  The Hierophant — Chestnut & Porcini Orzo
     Amount: 1
-    Price at order: 22.50
-    Subtotal: 22.50
+    Price at order: 19.50
+    Subtotal: 19.50
+  Death — Black Sesame & Charred Cauliflower
+    Amount: 1
+    Price at order: 18.50
+    Subtotal: 18.50
+  The Sun — Golden Passionfruit Elixir
+    Amount: 1
+    Price at order: 9.20
+    Subtotal: 9.20
+Subtotal: 47.20
+Loyalty points redeemed: 0
+Loyalty discount: 0.00
+Amount due: 47.20
+----------------------------------------
+Order #4
+Client phone: +375336767666
+Waiter phone: +375447770004
+Status: Served
+Items:
   Temperance — Citrus-Cured Salmon
     Amount: 1
     Price at order: 23.50
     Subtotal: 23.50
-  The North Star — Spiced Pear & Chestnut
+  Death — Black Sesame & Charred Cauliflower
     Amount: 1
-    Price at order: 15.50
-    Subtotal: 15.50
-Subtotal: 61.50
+    Price at order: 18.50
+    Subtotal: 18.50
+  The Moon — Lavender & Blueberry Latte
+    Amount: 1
+    Price at order: 8.90
+    Subtotal: 8.90
+  The Frost — Venison & Blackcurrant
+    Amount: 2
+    Price at order: 32.50
+    Subtotal: 65.00
+Subtotal: 115.90
 Loyalty points redeemed: 0
 Loyalty discount: 0.00
-Amount due: 61.50
+Amount due: 115.90
 ----------------------------------------
-Order #7
+Order #5
 Client phone: +375293953788
-Waiter phone: +375447770001
+Waiter phone: +375447770003
 Status: Served
 Items:
   The Frost — Venison & Blackcurrant
     Amount: 1
     Price at order: 32.50
     Subtotal: 32.50
-Subtotal: 32.50
-Loyalty points redeemed: 60
-Loyalty discount: 0.60
-Amount due: 31.90
+  Aurora Borealis — Cranberry, Blood Orange & Thyme
+    Amount: 1
+    Price at order: 9.50
+    Subtotal: 9.50
+  The Moon — Lavender & Blueberry Latte
+    Amount: 1
+    Price at order: 8.90
+    Subtotal: 8.90
+Subtotal: 50.90
+Loyalty points redeemed: 100
+Loyalty discount: 1.00
+Amount due: 49.90
+----------------------------------------
+Order #6
+Client phone: +375293953788
+Waiter phone: +375447770004
+Status: Preparing
+Items:
+  The Frost — Venison & Blackcurrant
+    Amount: 1
+    Price at order: 32.50
+    Subtotal: 32.50
+  Solstice — Saffron Pumpkin Velouté
+    Amount: 1
+    Price at order: 16.50
+    Subtotal: 16.50
+Subtotal: 49.00
+Loyalty points redeemed: 0
+Loyalty discount: 0.00
+Amount due: 49.00
 ----------------------------------------

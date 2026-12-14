@@ -1,0 +1,26 @@
+========================================
+                ARCANUM
+         CELESTIAL DINING HOUSE
+========================================
+Receipt No:   0003
+Date:         07.12.2026 13:59
+Table:        3
+Guests:       3
+Waiter:       Sidorov Pavel
+Customer:     Zhvirblia Daria
+----------------------------------------
+The Hierophant — Chestnut & Porcini Orzo
+  1 x 19.50                    19.50 BYN
+Death — Black Sesame & Charred Cauliflower
+  1 x 18.50                    18.50 BYN
+The Sun — Golden Passionfruit Elixir
+  1 x 9.20                      9.20 BYN
+----------------------------------------
+Subtotal:                      47.20 BYN
+TOTAL PAID:                    47.20 BYN
+----------------------------------------
+Loyalty points earned: 47
+========================================
+   Thank you for dining with ARCANUM
+          Per aspera ad astra
+========================================

@@ -112,16 +112,14 @@ std::vector<Recommendation> NutritionAdvisor::recommend(const RestaurantManager&
     result.reserve(allCandidates.size());
     std::copy_if(allCandidates.begin(),allCandidates.end(),std::back_inserter(result),[this, &request](const Recommendation& candidate) {
             return isSuitable(candidate, request);
-        }
-    );
+    });
     std::sort(result.begin(), result.end(), [](const Recommendation& first, const Recommendation& second) {
         if (first.getScore() != second.getScore())
             return first.getScore() > second.getScore();
         if (first.getMenuObject()->getPrice() != second.getMenuObject()->getPrice())
             return first.getMenuObject()->getPrice() < second.getMenuObject()->getPrice();
         return first.getMenuObject()->getTitle() < second.getMenuObject()->getTitle();
-    }
-    );
+    });
     return result;
 }
 
@@ -136,8 +134,7 @@ std::map<std::string, std::vector<Recommendation>> NutritionAdvisor::groupByCate
 const Recommendation* NutritionAdvisor::findByTitle(const std::vector<Recommendation>& recommendations, const std::string& title) const {
     std::vector<Recommendation>::const_iterator found =std::find_if(recommendations.begin(),recommendations.end(),[&title](const Recommendation& recommendation) {
         return recommendation.getMenuObject() != nullptr &&recommendation.getMenuObject()->getTitle() == title;
-    }
-    );
+    });
     return found == recommendations.end() ? nullptr : &(*found);
 }
 
@@ -146,8 +143,7 @@ const Recommendation* NutritionAdvisor::findLowestCalories(const std::vector<Rec
         return nullptr;
     std::vector<Recommendation>::const_iterator found =std::min_element(recommendations.begin(),recommendations.end(),[](const Recommendation& first,const Recommendation& second) {
         return first.getNutrition().getCalories() < second.getNutrition().getCalories();
-    }
-    );
+    });
     return &(*found);
 }
 
@@ -156,17 +152,14 @@ const Recommendation* NutritionAdvisor::findHighestProtein(const std::vector<Rec
         return nullptr;
     std::vector<Recommendation>::const_iterator found = std::max_element(recommendations.begin(),recommendations.end(),[](const Recommendation& first,const Recommendation& second) {
         return first.getNutrition().getProteins() < second.getNutrition().getProteins();
-    }
-    );
+    });
     return &(*found);
 }
 
 std::size_t NutritionAdvisor::countAtLeastScore(const std::vector<Recommendation>& recommendations, float minimumScore) const {
     return static_cast<std::size_t>( std::count_if(recommendations.begin(), recommendations.end(), [minimumScore](const Recommendation& recommendation) {
                 return recommendation.getScore() >= minimumScore;
-    }
-    )
-    );
+    }));
 }
 
 float NutritionAdvisor::calculateAverageScore(const std::vector<Recommendation>& recommendations) const {
@@ -175,7 +168,6 @@ float NutritionAdvisor::calculateAverageScore(const std::vector<Recommendation>&
     float sum = 0.0f;
     std::for_each(recommendations.begin(),recommendations.end(),[&sum](const Recommendation& recommendation) {
         sum += recommendation.getScore();
-    }
-    );
+    });
     return sum / static_cast<float>(recommendations.size());
 }
