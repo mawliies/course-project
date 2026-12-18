@@ -10,6 +10,46 @@
 #include <fstream>
 #include <sstream>
 #include <cmath>
+#include <filesystem>
+#include <exception>
+
+namespace {
+    std::string trimmed(const std::string& value) {
+        const std::size_t first = value.find_first_not_of(" \t\r\n");
+        if (first == std::string::npos)
+            return "";
+        const std::size_t last = value.find_last_not_of(" \t\r\n");
+        return value.substr(first, last - first + 1);
+    }
+
+    // Writes into a temporary file and then renames it, so a failed write never destroys the old file.
+    bool writeFileSafely(const std::filesystem::path& path, const std::string& text, std::string& errorMessage) {
+        const std::filesystem::path temporary = path.string() + ".tmp";
+        std::error_code code;
+        {
+            std::ofstream file(temporary);
+            if (!file.is_open()) {
+                errorMessage = "Cannot open file for writing: " + path.string();
+                return false;
+            }
+            file << text;
+            file.flush();
+            if (!file) {
+                errorMessage = "Error while writing file: " + path.string();
+                file.close();
+                std::filesystem::remove(temporary, code);
+                return false;
+            }
+        }
+        std::filesystem::rename(temporary, path, code);
+        if (code) {
+            errorMessage = "Cannot replace file " + path.string() + ": " + code.message();
+            std::filesystem::remove(temporary, code);
+            return false;
+        }
+        return true;
+    }
+}
 
 FileManager::FileManager(const std::string& databaseFile, const std::string& logFile, const std::string& reportFile) : databaseFile(databaseFile), logFile(logFile), reportFile(reportFile) {}
 void FileManager::writeHeader(std::ofstream& file) const {
@@ -682,11 +722,117 @@ std::string FileManager::buildReceipt(const RestaurantManager& manager, int orde
     writeAmount("TOTAL PAID:", order.calculatePayableTotal());
     receipt << thinLine << '\n';
 
-    const int earnedPoints = static_cast<int>(std::floor(order.calculatePayableTotal() + 0.0001f)) * LoyaltyPolicy::pointsEarnedPerByn;
+    const int earnedPoints = order.calculateEarnedPoints();
     receipt << "Loyalty points earned: " << earnedPoints << '\n';
     receipt << thickLine << '\n';
     writeCentered("Thank you for dining with ARCANUM");
     writeCentered("Per aspera ad astra");
     receipt << thickLine << '\n';
     return receipt.str();
+}
+
+std::string FileManager::getDataDirectory() const {
+    return std::filesystem::path(databaseFile).parent_path().string();
+}
+
+SaveReport FileManager::saveAll(const RestaurantManager& manager, const std::string& action, bool generateReportFile) const {
+    SaveReport report;
+    try {
+        saveDatabase(manager);
+    }
+    catch (const std::exception& error) {
+        report.error = error.what();
+        return report;
+    }
+    report.saved = true;
+    try {
+        writeLog(action);
+    }
+    catch (const std::exception& error) {
+        report.logWarning = error.what();
+    }
+    if (generateReportFile) {
+        try {
+            generateReport(manager);
+        }
+        catch (const std::exception& error) {
+            report.reportWarning = error.what();
+        }
+    }
+    return report;
+}
+
+bool FileManager::readCustomerAccounts(std::map<std::string, CustomerAccount>& accounts, std::string& errorMessage) const {
+    accounts.clear();
+    const std::filesystem::path path = std::filesystem::path(getDataDirectory()) / "customer_accounts.txt";
+    std::error_code code;
+    if (!std::filesystem::exists(path, code))
+        return true;
+    std::ifstream file(path);
+    if (!file.is_open()) {
+        errorMessage = "Cannot open file: " + path.string();
+        return false;
+    }
+    std::string line;
+    while (std::getline(file, line)) {
+        std::istringstream parts(trimmed(line));
+        std::string phone, salt, hash, extra;
+        if (trimmed(line).empty())
+            continue;
+        if (!(parts >> phone >> salt >> hash) || (parts >> extra)) {
+            errorMessage = "Invalid customer account file: each line must be 'phone salt hash'.";
+            return false;
+        }
+        accounts[phone] = { salt, hash };
+    }
+    return true;
+}
+
+bool FileManager::writeCustomerAccounts(const std::map<std::string, CustomerAccount>& accounts, std::string& errorMessage) const {
+    std::string data;
+    for (const auto& pair : accounts)
+        data += pair.first + ' ' + pair.second.salt + ' ' + pair.second.hash + '\n';
+    return writeFileSafely(std::filesystem::path(getDataDirectory()) / "customer_accounts.txt", data, errorMessage);
+}
+
+bool FileManager::readManagerCredentials(ManagerCredentials& credentials) const {
+    std::ifstream file(std::filesystem::path(getDataDirectory()) / "manager_credentials.txt");
+    if (!file.is_open())
+        return false;
+    std::vector<std::string> lines;
+    std::string line;
+    while (std::getline(file, line)) {
+        while (!line.empty() && (line.back() == '\r' || line.back() == '\n'))
+            line.pop_back();
+        if (!line.empty())
+            lines.push_back(line);
+    }
+    if (lines.size() < 5 || lines[0] != "ARCANUM_MANAGER_AUTH" || lines[1] != "1")
+        return false;
+    credentials.username = trimmed(lines[2]);
+    credentials.salt = trimmed(lines[3]);
+    credentials.hash = trimmed(lines[4]);
+    return true;
+}
+
+std::string FileManager::getReceiptPath(int orderIndex) const {
+    std::ostringstream name;
+    name << "receipt_" << std::setw(4) << std::setfill('0') << orderIndex + 1 << ".txt";
+    return (std::filesystem::path(getDataDirectory()) / "receipts" / name.str()).string();
+}
+
+bool FileManager::loadReceipt(int orderIndex, std::string& text) const {
+    std::ifstream file(getReceiptPath(orderIndex));
+    if (!file.is_open())
+        return false;
+    std::ostringstream content;
+    content << file.rdbuf();
+    text = content.str();
+    return true;
+}
+
+bool FileManager::saveReceipt(int orderIndex, const std::string& text, std::string& errorMessage) const {
+    std::error_code code;
+    std::filesystem::create_directories(std::filesystem::path(getDataDirectory()) / "receipts", code);
+    return writeFileSafely(getReceiptPath(orderIndex), text, errorMessage);
 }

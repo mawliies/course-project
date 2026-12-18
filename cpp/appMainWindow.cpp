@@ -23,9 +23,7 @@
 #include <QCloseEvent>
 #include <QFontMetrics>
 #include <QComboBox>
-#include <QCryptographicHash>
 #include <QDialog>
-#include <QDir>
 #include <QDialogButtonBox>
 #include <QAbstractButton>
 #include <QColor>
@@ -38,8 +36,8 @@
 #include <QMessageBox>
 #include <QPixmap>
 #include <QPushButton>
-#include <QRegularExpression>
 #include <QStringList>
+#include <QRegularExpression>
 #include <QRegularExpressionValidator>
 #include <QScrollArea>
 #include <QSpinBox>
@@ -52,27 +50,15 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QInputDialog>
-#include <QFile>
-#include <QFileInfo>
 #include <QGridLayout>
 #include <QDoubleSpinBox>
 #include <QListWidget>
 #include <QMenu>
 #include <QToolButton>
-#include <QMap>
-#include <QSaveFile>
-#include <QTextStream>
 #include <QSignalBlocker>
-#include <QUuid>
 
 #include <algorithm>
-#include <numeric>
-#include <fstream>
-#include <iomanip>
-#include <sstream>
 #include <exception>
-#include <cmath>
-#include <ctime>
 #include <initializer_list>
 
 namespace {
@@ -85,15 +71,7 @@ namespace {
     }
 
     QString orderStatusText(OrderStatus status) {
-        switch (status) {
-        case OrderStatus::Draft: return "Draft";
-        case OrderStatus::New: return "New";
-        case OrderStatus::Ready: return "Ready";
-        case OrderStatus::Served: return "Served";
-        case OrderStatus::Cancelled: return "Cancelled";
-        case OrderStatus::Preparing: return "Preparing";
-        }
-        return "Unknown";
+        return q(orderStatusName(status));
     }
 
     QFrame* makePanel(const QString& objectName = QStringLiteral("Panel")) {
@@ -163,8 +141,10 @@ namespace {
     QWidget* wrapRowWidget(QWidget* inner) {
         auto* holder = new QWidget;
         auto* layout = new QHBoxLayout(holder);
-        layout->setContentsMargins(8, 4, 8, 4);
-        layout->addWidget(inner);
+        layout->setContentsMargins(8, 2, 8, 2);
+        inner->setFixedHeight(32);
+        inner->setMinimumWidth(122);
+        layout->addWidget(inner, 0, Qt::AlignRight | Qt::AlignVCenter);
         return holder;
     }
 
@@ -192,131 +172,12 @@ namespace {
         return toolbar;
     }
 
-    struct IngredientGroup {
-        QString title;
-        QStringList names;
-    };
-
-    const std::vector<IngredientGroup>& ingredientGroups() {
-        static const std::vector<IngredientGroup> groups = {
-            { "Meat", { "Beef", "Chicken", "Duck Breast", "Lamb" } },
-            { "Seafood", { "Sea Bass", "Scallop", "Lobster" } },
-            { "Dairy", { "Milk", "Cream", "Cheese", "Butter", "Parmesan", "White Chocolate" } },
-            { "Nuts", { "Hazelnut", "Almond", "Pistachio", "Chestnut" } }
-        };
-        return groups;
-    }
-
-    QStringList veganExcludedNames() {
-        QStringList names = { "Honey" };
-        for (const IngredientGroup& group : ingredientGroups())
-            if (group.title != "Nuts")
-                names << group.names;
-        return names;
-    }
-
-    QStringList existingIngredientNames(const IngredientCatalog& catalog, const QStringList& names) {
-        QStringList result;
-        for (const Ingredient& ingredient : catalog.getAll()) {
-            const QString name = q(ingredient.getName());
-            if (names.contains(name, Qt::CaseInsensitive))
-                result << name;
-        }
-        return result;
-    }
-
-    struct NutritionPreset {
-        const char* title;
-        const char* hint;
-        double maxCalories;
-        double minProtein;
-        double maxFats;
-        double maxCarbs;
-        bool vegan;
-    };
-
-    const NutritionPreset nutritionPresets[] = {
-        { "WEIGHT LOSS", "Calorie deficit: light, protein-rich meals.", 600.0, 25.0, 25.0, 60.0, false },
-        { "MUSCLE GAIN", "Calorie surplus: lots of protein and energy.", 1800.0, 70.0, 70.0, 0.0, false },
-        { "VEGAN", "No meat, fish, dairy or honey.", 1200.0, 0.0, 0.0, 0.0, true }
-    };
-
-    bool writeTextFile(const QString& path, const QString& text, QString* errorMessage = nullptr) {
-        QSaveFile file(path);
-        if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-            if (errorMessage) *errorMessage = file.errorString();
-            return false;
-        }
-        const QByteArray data = text.toUtf8();
-        if (file.write(data) != data.size()) {
-            if (errorMessage) *errorMessage = file.errorString();
-            file.cancelWriting();
-            return false;
-        }
-        if (!file.commit()) {
-            if (errorMessage) *errorMessage = file.errorString();
-            return false;
-        }
-        return true;
-    }
-
     QString ingredientUnit(MeasureUnit unit) {
         return unit == MeasureUnit::gram ? "g" : "ml";
     }
 
-    QString customerPasswordHash(const QString& salt, const QString& password) {
-        const QByteArray source = (salt + "|" + password).toUtf8();
-        return QString::fromLatin1(QCryptographicHash::hash(source, QCryptographicHash::Sha256).toHex());
-    }
-
-    using CustomerAccounts = QMap<QString, QStringList>;
-
-    bool readCustomerAccounts(const QString& path, CustomerAccounts& accounts, QString* errorMessage = nullptr) {
-        accounts.clear();
-        if (!QFileInfo::exists(path))
-            return true;
-        QFile file(path);
-        if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-            if (errorMessage) *errorMessage = file.errorString();
-            return false;
-        }
-        QTextStream input(&file);
-        while (!input.atEnd()) {
-            const QString line = input.readLine().trimmed();
-            if (line.isEmpty())
-                continue;
-            const QStringList parts = line.split(' ', Qt::SkipEmptyParts);
-            if (parts.size() != 3) {
-                if (errorMessage) *errorMessage = "Invalid customer account file: each line must be 'phone salt hash'.";
-                return false;
-            }
-            accounts.insert(parts[0], { parts[1], parts[2] });
-        }
-        return true;
-    }
-
-    bool writeCustomerAccounts(const QString& path, const CustomerAccounts& accounts, QString* errorMessage = nullptr) {
-        QSaveFile file(path);
-        if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-            if (errorMessage) *errorMessage = file.errorString();
-            return false;
-        }
-        QByteArray data;
-        for (auto it = accounts.cbegin(); it != accounts.cend(); ++it)
-            data += (it.key() + ' ' + it.value().value(0) + ' ' + it.value().value(1) + '\n').toUtf8();
-        if (file.write(data) != data.size()) {
-            if (errorMessage) *errorMessage = file.errorString();
-            file.cancelWriting();
-            return false;
-        }
-        if (!file.commit()) {
-            if (errorMessage) *errorMessage = file.errorString();
-            return false;
-        }
-        return true;
-    }
 }
-AppMainWindow::AppMainWindow(RestaurantManager& manager, FileManager& fileManager, const QString& dataDirectory, QWidget* parent) : QMainWindow(parent), manager_(manager), fileManager_(fileManager), dataDirectory_(dataDirectory) {
+AppMainWindow::AppMainWindow(RestaurantManager& manager, FileManager& fileManager, QWidget* parent) : QMainWindow(parent), manager_(manager), fileManager_(fileManager) {
     setWindowTitle("ARCANUM — Beyond the Stars");
     setMinimumSize(1180, 760);
     resize(1440, 900);
@@ -646,23 +507,15 @@ void AppMainWindow::rebuildMenuCards() {
     clearCards(seasonalMenuCardsLayout_);
     clearCards(seasonalDrinksCardsLayout_);
 
-    std::vector<const MenuObject*> dishItems;
-    std::vector<const MenuObject*> drinkItems;
-    for (const MenuObject* object : manager_.getMainMenu().getItems()) {
-        if (dynamic_cast<const Drink*>(object))
-            drinkItems.push_back(object);
-        else
-            dishItems.push_back(object);
-    }
-    const auto seasonalItems = manager_.getSeasonalMenu().getItems();
-    const bool seasonalAvailable = manager_.getSeasonalMenu().isAvailable();
+    const SeasonalMenuState seasonalState = manager_.getSeasonalMenuState();
+    const bool seasonalAvailable = seasonalState == SeasonalMenuState::Active;
 
     if (seasonalMenuStatusLabel_) {
         const SeasonalMenu& seasonal = manager_.getSeasonalMenu();
-        if (seasonalAvailable) {
+        if (seasonalState == SeasonalMenuState::Active) {
             seasonalMenuStatusLabel_->setText("The seasonal selection is currently available.");
         }
-        else if (seasonal.getDayBegin() > 0 && seasonal.getDayEnd() > 0) {
+        else if (seasonalState == SeasonalMenuState::Scheduled) {
             seasonalMenuStatusLabel_->setText(
                 QString("The seasonal selection is not currently active. It is scheduled for %1.%2.%3 – %4.%5.%6.")
                 .arg(seasonal.getDayBegin(), 2, 10, QChar('0'))
@@ -776,30 +629,14 @@ void AppMainWindow::rebuildMenuCards() {
         layout->addStretch();
         };
 
-    populate(dishItems, mainMenuCardsLayout_, true);
-    populate(drinkItems, drinksMenuCardsLayout_, true);
-    std::vector<const MenuObject*> seasonalDishes;
-    std::vector<const MenuObject*> seasonalDrinks;
-    for (const MenuObject* object : seasonalItems) {
-        if (dynamic_cast<const Drink*>(object))
-            seasonalDrinks.push_back(object);
-        else
-            seasonalDishes.push_back(object);
-    }
-    populate(seasonalDishes, seasonalMenuCardsLayout_, seasonalAvailable);
-    populate(seasonalDrinks, seasonalDrinksCardsLayout_, seasonalAvailable);
+    populate(manager_.getMainMenuDishes(), mainMenuCardsLayout_, true);
+    populate(manager_.getMainMenuDrinks(), drinksMenuCardsLayout_, true);
+    populate(manager_.getSeasonalMenuDishes(), seasonalMenuCardsLayout_, seasonalAvailable);
+    populate(manager_.getSeasonalMenuDrinks(), seasonalDrinksCardsLayout_, seasonalAvailable);
 }
 
 void AppMainWindow::addToCart(const MenuObject* item, int quantity) {
-    if (!item || quantity <= 0)
-        return;
-    auto found = std::find_if(cart_.begin(), cart_.end(), [item](const CartEntry& entry) {
-        return entry.item == item;
-    });
-    if (found == cart_.end())
-        cart_.push_back({ item, quantity });
-    else
-        found->quantity += quantity;
+    cart_.add(item, quantity);
     refreshCart();
 }
 
@@ -808,39 +645,31 @@ void AppMainWindow::refreshCart() {
         return;
 
     cartTable_->setRowCount(0);
-    float subtotal = 0.0f;
-    for (int index = 0; index < static_cast<int>(cart_.size()); ++index) {
-        const CartEntry& entry = cart_[static_cast<std::size_t>(index)];
+    const std::vector<CartEntry>& entries = cart_.getEntries();
+    for (int index = 0; index < static_cast<int>(entries.size()); ++index) {
+        const CartEntry& entry = entries[static_cast<std::size_t>(index)];
         if (!entry.item)
             continue;
-        const float lineTotal = entry.item->getPrice() * entry.quantity;
-        subtotal += lineTotal;
         const int row = cartTable_->rowCount();
         cartTable_->insertRow(row);
         cartTable_->setItem(row, 0, new QTableWidgetItem(q(entry.item->getTitle())));
         cartTable_->setItem(row, 1, new QTableWidgetItem(QString::number(entry.quantity)));
-        cartTable_->setItem(row, 2, new QTableWidgetItem(money(lineTotal)));
+        cartTable_->setItem(row, 2, new QTableWidgetItem(money(entry.item->getPrice() * entry.quantity)));
         auto* remove = new QPushButton("×");
         remove->setObjectName("SmallDangerButton");
         remove->setCursor(Qt::PointingHandCursor);
         connect(remove, &QPushButton::clicked, this, [this, index]() {
-            if (index >= 0 && index < static_cast<int>(cart_.size()))
-                cart_.erase(cart_.begin() + index);
+            cart_.removeAt(index);
             refreshCart();
             });
         cartTable_->setCellWidget(row, 3, remove);
     }
+    const float subtotal = cart_.calculateSubtotal();
     totalLabel_->setText(money(subtotal));
 
-    int availablePoints = 0;
-    if (!currentCustomerPhone_.isEmpty()) {
-        if (auto* client = dynamic_cast<Client*>(manager_.findPerson(currentCustomerPhone_.toStdString())))
-            availablePoints = std::max(0, client->getBonus());
-    }
-    int maximumRedeemable = 0;
-    if (subtotal > 0.0f)
-        maximumRedeemable = static_cast<int>(std::floor(subtotal * LoyaltyPolicy::pointsPerBynDiscount + 0.0001f));
-    maximumRedeemable = std::min(maximumRedeemable, availablePoints);
+    const std::string phone = currentCustomerPhone_.toStdString();
+    const int availablePoints = manager_.getClientPoints(phone);
+    const int maximumRedeemable = manager_.calculateRedeemableLimit(phone, subtotal);
 
     int pointsToRedeem = 0;
     if (redeemPointsSpin_) {
@@ -851,7 +680,7 @@ void AppMainWindow::refreshCart() {
         redeemPointsSpin_->setEnabled(maximumRedeemable > 0);
         pointsToRedeem = redeemPointsSpin_->value();
     }
-    const float discount = static_cast<float>(pointsToRedeem) / static_cast<float>(LoyaltyPolicy::pointsPerBynDiscount);
+    const float discount = LoyaltyPolicy::calculateDiscount(pointsToRedeem);
     const float amountDue = std::max(0.0f, subtotal - discount);
     if (loyaltyDiscountLabel_)
         loyaltyDiscountLabel_->setText("− " + money(discount));
@@ -867,9 +696,7 @@ void AppMainWindow::refreshCart() {
 }
 
 bool AppMainWindow::askGuestsAndTable(int& guestCount, int& tableNumber) {
-    int largestCapacity = 1;
-    for (const auto& pair : manager_.getDiningRoom().getTables())
-        largestCapacity = std::max(largestCapacity, pair.second.getCapacity());
+    const int largestCapacity = manager_.getLargestTableCapacity();
 
     QDialog dialog(this);
     dialog.setObjectName("TableDialog");
@@ -903,13 +730,7 @@ bool AppMainWindow::askGuestsAndTable(int& guestCount, int& tableNumber) {
 
     auto refreshTables = [this, guestSpin, tableBox, hint, confirmButton]() {
         tableBox->clear();
-        auto available = manager_.getDiningRoom().getAvailableTables(guestSpin->value());
-        std::sort(available.begin(), available.end(), [](const DiningTable* left, const DiningTable* right) {
-            if (left->getCapacity() != right->getCapacity())
-                return left->getCapacity() < right->getCapacity();
-            return left->getNumber() < right->getNumber();
-            });
-        for (const DiningTable* table : available)
+        for (const DiningTable* table : manager_.getSuitableTables(guestSpin->value()))
             if (table)
                 tableBox->addItem(QString("Table %1  •  %2 seats").arg(table->getNumber()).arg(table->getCapacity()), table->getNumber());
         const bool hasTables = tableBox->count() > 0;
@@ -929,15 +750,15 @@ bool AppMainWindow::askGuestsAndTable(int& guestCount, int& tableNumber) {
     tableNumber = tableBox->currentData().toInt();
     return true;
 }
-//
+
 void AppMainWindow::handleCheckout() {
-    auto* client = dynamic_cast<Client*>(manager_.findPerson(currentCustomerPhone_.toStdString()));
-    if (!client) {
+    const std::string phone = currentCustomerPhone_.toStdString();
+    if (!manager_.findClient(phone)) {
         QMessageBox::warning(this, "Sign in required", "Sign in to your customer account to place an order.");
         returnToWelcome();
         return;
     }
-    if (cart_.empty()) {
+    if (cart_.isEmpty()) {
         QMessageBox::warning(this, "Your basket is empty", "Add at least one menu item.");
         return;
     }
@@ -947,37 +768,26 @@ void AppMainWindow::handleCheckout() {
     if (!askGuestsAndTable(guestCount, tableNumber))
         return;
 
-    const std::string phone = currentCustomerPhone_.toStdString();
     int newOrderIndex = -1;
-    int redeemedPointsDeducted = 0;
+    const int pointsToRedeem = redeemPointsSpin_ ? redeemPointsSpin_->value() : 0;
     try {
-        Order order(phone, OrderStatus::Draft, guestCount);
-        for (const CartEntry& entry : cart_)
-            if (entry.item)
-                order.addItem(*entry.item, entry.quantity);
-
-        const int pointsToRedeem = redeemPointsSpin_ ? redeemPointsSpin_->value() : 0;
-        if (pointsToRedeem > 0) {
-            if (pointsToRedeem > client->getBonus())
-                throw InvalidOperationException("The customer loyalty balance is insufficient for this redemption.");
-            order.applyLoyaltyRedemption(pointsToRedeem, static_cast<float>(pointsToRedeem) / static_cast<float>(LoyaltyPolicy::pointsPerBynDiscount));
-            client->setBonus(client->getBonus() - pointsToRedeem);
-            redeemedPointsDeducted = pointsToRedeem;
-        }
-
-        manager_.addOrder(order);
-        newOrderIndex = manager_.getOrdersCount() - 1;
-        manager_.assignTableToOrder(newOrderIndex, tableNumber);
-        const std::string waiterPhone = manager_.assignRandomWaiterToOrder(newOrderIndex);
-        manager_.setOrderStatus(newOrderIndex, OrderStatus::New);
+        newOrderIndex = manager_.placeOrder(phone, cart_, guestCount, tableNumber, pointsToRedeem);
 
         if (!persist("New order created for " + currentCustomerPhone_, true))
             throw InvalidOperationException("The order was created, but the database could not be saved.");
 
+        const Order& order = manager_.findOrder(newOrderIndex);
         QString waiterLine;
-        if (const Person* waiter = manager_.findPerson(waiterPhone))
+        if (const Person* waiter = manager_.findPerson(order.getWaiterPhoneNumber()))
             waiterLine = "\nYour waiter: " + q(waiter->getFullName());
-        QMessageBox::information(this, "Order confirmed", QString("Your order has been placed!\n\nOrder number: %1\nTable: %2\nGuests: %3%4\nTotal: %5\n\nThank you for choosing ARCANUM.").arg(newOrderIndex + 1).arg(tableNumber).arg(guestCount).arg(waiterLine).arg(money(order.calculatePayableTotal())));
+        QMessageBox::information(this, "Order confirmed",
+            QString("Your order has been placed!\n\nOrder number: %1\nTable: %2\nGuests: %3%4\nTotal: %5\n\nThank you for choosing ARCANUM.")
+            .arg(newOrderIndex + 1)
+            .arg(tableNumber)
+            .arg(guestCount)
+            .arg(waiterLine)
+            .arg(money(order.calculatePayableTotal())));
+
         cart_.clear();
         if (redeemPointsSpin_)
             redeemPointsSpin_->setValue(0);
@@ -985,16 +795,12 @@ void AppMainWindow::handleCheckout() {
         refreshCustomerProfile();
     }
     catch (const std::exception& error) {
-        if (newOrderIndex >= 0) {
-            try { manager_.removeOrder(newOrderIndex); }
-            catch (...) {}
-        }
-        if (redeemedPointsDeducted > 0)
-            client->setBonus(client->getBonus() + redeemedPointsDeducted);
+        if (newOrderIndex >= 0)
+            manager_.cancelPlacedOrder(newOrderIndex, phone, pointsToRedeem);
         QMessageBox::critical(this, "Could not place order", QString::fromUtf8(error.what()));
     }
 }
-//
+
 void AppMainWindow::openManagerLogin() {
     QDialog dialog(this);
     dialog.setObjectName("LoginDialog");
@@ -1028,7 +834,7 @@ void AppMainWindow::openManagerLogin() {
     if (dialog.exec() != QDialog::Accepted)
         return;
 
-    if (!verifyManagerCredentials(username->text().trimmed(), password->text())) {
+    if (!manager_.verifyManagerCredentials(fileManager_, username->text().trimmed().toStdString(), password->text().toStdString())) {
         QMessageBox::warning(this, "Access denied", "Incorrect username or password.");
         return;
     }
@@ -1040,23 +846,6 @@ void AppMainWindow::openManagerLogin() {
     refreshManagerDashboard();
     pages_->setCurrentWidget(managerPage_);
     persist("Manager signed in");
-}
-
-bool AppMainWindow::verifyManagerCredentials(const QString& username, const QString& password) const {
-    QFile file(QDir(dataDirectory_).absoluteFilePath("manager_credentials.txt"));
-    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
-        return false;
-
-    const QStringList lines = QString::fromUtf8(file.readAll()).split(QRegularExpression("[\\r\\n]+"), Qt::SkipEmptyParts);
-    if (lines.size() < 5 || lines[0] != "ARCANUM_MANAGER_AUTH" || lines[1] != "1")
-        return false;
-
-    const QString storedUsername = lines[2].trimmed();
-    const QString salt = lines[3].trimmed();
-    const QByteArray storedHash = lines[4].trimmed().toLatin1();
-    const QByteArray source = (salt + "|" + password).toUtf8();
-    const QByteArray calculated = QCryptographicHash::hash(source, QCryptographicHash::Sha256).toHex();
-    return username == storedUsername && calculated == storedHash;
 }
 
 QWidget* AppMainWindow::createManagerPage() {
@@ -1236,22 +1025,7 @@ void AppMainWindow::refreshManagerOrders() {
         return;
     managerOrdersTable_->setRowCount(0);
     const auto& orders = manager_.getOrders();
-    auto statusRank = [](OrderStatus status) {
-        switch (status) {
-        case OrderStatus::New: return 0;
-        case OrderStatus::Ready: return 1;
-        case OrderStatus::Preparing: return 2;
-        case OrderStatus::Served: return 3;
-        case OrderStatus::Cancelled: return 4;
-        default: return 5;
-        }
-        };
-    std::vector<int> displayOrder(orders.size());
-    std::iota(displayOrder.begin(), displayOrder.end(), 0);
-    std::stable_sort(displayOrder.begin(), displayOrder.end(), [&](int left, int right) {
-        return statusRank(orders[static_cast<std::size_t>(left)].getStatus()) < statusRank(orders[static_cast<std::size_t>(right)].getStatus());
-        });
-    for (const int index : displayOrder) {
+    for (const int index : manager_.getOrderIndicesForManager()) {
         const Order& order = orders[static_cast<std::size_t>(index)];
         const OrderStatus status = order.getStatus();
         const int row = managerOrdersTable_->rowCount();
@@ -1276,10 +1050,7 @@ void AppMainWindow::refreshManagerOrders() {
         managerOrdersTable_->setItem(row, 6, new QTableWidgetItem(money(order.calculateTotal())));
         managerOrdersTable_->setItem(row, 7, new QTableWidgetItem(money(order.getLoyaltyDiscount())));
         managerOrdersTable_->setItem(row, 8, new QTableWidgetItem(QString::number(order.getRedeemedBonusPoints())));
-        const int earnedPoints = status == OrderStatus::Served
-            ? static_cast<int>(std::floor(order.calculatePayableTotal() + 0.0001f)) * LoyaltyPolicy::pointsEarnedPerByn
-            : 0;
-        managerOrdersTable_->setItem(row, 9, new QTableWidgetItem(QString::number(earnedPoints)));
+        managerOrdersTable_->setItem(row, 9, new QTableWidgetItem(QString::number(order.getEarnedPoints())));
         managerOrdersTable_->setItem(row, 10, new QTableWidgetItem(money(order.calculatePayableTotal())));
 
         auto* actions = makeRowActions();
@@ -1407,53 +1178,15 @@ void AppMainWindow::refreshManagerPeople() {
 
 void AppMainWindow::changeOrderStatus(int orderIndex, int statusValue) {
     try {
-        const OrderStatus currentStatus = manager_.getOrderStatus(orderIndex);
         const OrderStatus requestedStatus = static_cast<OrderStatus>(statusValue);
-        if (requestedStatus == OrderStatus::Preparing && currentStatus != OrderStatus::New)
-            throw InvalidOperationException("Only a new order can enter preparation.");
-        if (requestedStatus == OrderStatus::Ready && currentStatus != OrderStatus::Preparing)
-            throw InvalidOperationException("Only an order in preparation can be marked ready.");
-        if (requestedStatus == OrderStatus::Served && currentStatus != OrderStatus::Ready)
-            throw InvalidOperationException("Only a ready order can be marked as served.");
-        if (requestedStatus == OrderStatus::Cancelled
-            && currentStatus != OrderStatus::New
-            && currentStatus != OrderStatus::Preparing
-            && currentStatus != OrderStatus::Ready)
-            throw InvalidOperationException("Only active orders can be cancelled.");
-
-        int creditedPoints = 0;
-        QString rewardedPhone;
-        bool rewardEligible = false;
-        float amountPaid = 0.0f;
-        std::string receiptText;
-        if (requestedStatus == OrderStatus::Served) {
-            const Order& order = manager_.findOrder(orderIndex);
-            rewardedPhone = QString::fromStdString(order.getClientPhoneNumber());
-            amountPaid = order.calculatePayableTotal();
-            rewardEligible = dynamic_cast<Client*>(manager_.findPerson(order.getClientPhoneNumber())) != nullptr;
-            receiptText = fileManager_.buildReceipt(manager_, orderIndex, std::time(nullptr));
-        }
-
-        manager_.setOrderStatus(orderIndex, requestedStatus);
-        if (requestedStatus == OrderStatus::Served && rewardEligible) {
-            if (auto* client = dynamic_cast<Client*>(manager_.findPerson(rewardedPhone.toStdString()))) {
-                creditedPoints = static_cast<int>(std::floor(amountPaid + 0.0001f)) * LoyaltyPolicy::pointsEarnedPerByn;
-                if (creditedPoints > 0)
-                    client->setBonus(client->getBonus() + creditedPoints);
-            }
-        }
-        QString action = "Updated status of order #" + QString::number(orderIndex + 1)
-            + " to " + orderStatusText(requestedStatus);
-        if (creditedPoints > 0)
-            action += QString("; credited %1 loyalty points to %2").arg(creditedPoints).arg(rewardedPhone);
-        if (!persist(action, true))
+        const StatusChange change = manager_.changeOrderStatus(fileManager_, orderIndex, requestedStatus);
+        if (!persist(q(change.logMessage), true))
             throw InvalidOperationException("Could not save the changes. The current in-memory status has been updated; retry saving before closing.");
 
         if (requestedStatus == OrderStatus::Served) {
-            QString receiptError;
-            QDir(dataDirectory_).mkpath("receipts");
-            if (!writeTextFile(receiptPath(orderIndex), q(receiptText), &receiptError))
-                QMessageBox::warning(this, "Receipt not saved", "The receipt could not be saved to a file:\n" + receiptError);
+            std::string receiptError;
+            if (!fileManager_.saveReceipt(orderIndex, change.receiptText, receiptError))
+                QMessageBox::warning(this, "Receipt not saved", "The receipt could not be saved to a file:\n" + q(receiptError));
         }
 
         refreshManagerDashboard();
@@ -1556,18 +1289,14 @@ void AppMainWindow::addIngredientFromAdmin()
             ? MeasureUnit::gram
             : MeasureUnit::milliliter;
 
-        Ingredient ingredient(
+        manager_.addIngredient(
             name.toStdString(),
-            NutritionValue(
-                static_cast<float>(calories->value()),
-                static_cast<float>(protein->value()),
-                static_cast<float>(fats->value()),
-                static_cast<float>(carbs->value())
-            ),
-            unit
+            unit,
+            static_cast<float>(calories->value()),
+            static_cast<float>(protein->value()),
+            static_cast<float>(fats->value()),
+            static_cast<float>(carbs->value())
         );
-
-        manager_.addIngredient(ingredient);
 
         if (!persist("Added ingredient: " + name))
             return;
@@ -1631,29 +1360,17 @@ void AppMainWindow::removeIngredient(const QString& name)
     }
 }
 bool AppMainWindow::persist(const QString& action, bool generateReport) {
-    try {
-        fileManager_.saveDatabase(manager_);
-    }
-    catch (const std::exception& error) {
-        QMessageBox::critical(this, "Database save error", QString::fromUtf8(error.what()));
+    const SaveReport report = fileManager_.saveAll(manager_, action.toStdString(), generateReport);
+    if (!report.saved) {
+        QMessageBox::critical(this, "Database save error", q(report.error));
         return false;
     }
 
     QStringList secondaryErrors;
-    try {
-        fileManager_.writeLog(action.toStdString());
-    }
-    catch (const std::exception& error) {
-        secondaryErrors << QString("Activity log: %1").arg(QString::fromUtf8(error.what()));
-    }
-    if (generateReport) {
-        try {
-            fileManager_.generateReport(manager_);
-        }
-        catch (const std::exception& error) {
-            secondaryErrors << QString("Report: %1").arg(QString::fromUtf8(error.what()));
-        }
-    }
+    if (!report.logWarning.empty())
+        secondaryErrors << QString("Activity log: %1").arg(q(report.logWarning));
+    if (!report.reportWarning.empty())
+        secondaryErrors << QString("Report: %1").arg(q(report.reportWarning));
     if (!secondaryErrors.isEmpty())
         QMessageBox::warning(this, "Data saved with warnings", secondaryErrors.join("\n"));
     return true;
@@ -1662,7 +1379,7 @@ bool AppMainWindow::persist(const QString& action, bool generateReport) {
 void AppMainWindow::applyCustomerSession() {
     Client* client = nullptr;
     if (!currentCustomerPhone_.isEmpty()) {
-        client = dynamic_cast<Client*>(manager_.findPerson(currentCustomerPhone_.toStdString()));
+        client = manager_.findClient(currentCustomerPhone_.toStdString());
         if (!client)
             currentCustomerPhone_.clear();
     }
@@ -1753,29 +1470,21 @@ bool AppMainWindow::showCustomerAuthDialog() {
         submitButton->setText(index == 0 ? "SIGN IN" : "CREATE ACCOUNT");
         });
 
-    connect(submitButton, &QPushButton::clicked, this, [this, &dialog, tabs,
+    auto showResult = [&dialog](const ActionResult& result) {
+        if (result.critical)
+            QMessageBox::critical(&dialog, q(result.title), q(result.message));
+        else
+            QMessageBox::warning(&dialog, q(result.title), q(result.message));
+        };
+
+    connect(submitButton, &QPushButton::clicked, this, [this, &dialog, tabs, showResult,
         signInPhone, signInPassword, firstName, lastName, middleName, registerPhone,
         registerPassword, confirmPassword]() {
-            QString errorMessage;
             if (tabs->currentIndex() == 0) {
                 const QString phone = signInPhone->text().trimmed();
-                const QString password = signInPassword->text();
-                if (!QRegularExpression("^\\+375[0-9]{9}$").match(phone).hasMatch()) {
-                    QMessageBox::warning(&dialog, "Invalid phone number", "Enter a phone number in the format +375XXXXXXXXX.");
-                    return;
-                }
-                CustomerAccounts accounts;
-                if (!readCustomerAccounts(QDir(dataDirectory_).absoluteFilePath("customer_accounts.txt"), accounts, &errorMessage)) {
-                    QMessageBox::critical(&dialog, "Account file error", errorMessage);
-                    return;
-                }
-                const QStringList record = accounts.value(phone);
-                const QString salt = record.value(0);
-                const QString storedHash = record.value(1);
-                auto* client = dynamic_cast<Client*>(manager_.findPerson(phone.toStdString()));
-                if (!client || salt.isEmpty() || storedHash.isEmpty()
-                    || customerPasswordHash(salt, password) != storedHash) {
-                    QMessageBox::warning(&dialog, "Sign-in failed", "The phone number or password is incorrect, or no account is registered for this phone number.");
+                const ActionResult result = manager_.signInCustomer(fileManager_, phone.toStdString(), signInPassword->text().toStdString());
+                if (!result.ok) {
+                    showResult(result);
                     return;
                 }
                 currentCustomerPhone_ = phone;
@@ -1784,93 +1493,17 @@ bool AppMainWindow::showCustomerAuthDialog() {
                 return;
             }
 
-            const QString first = firstName->text().trimmed();
-            const QString last = lastName->text().trimmed();
-            const QString middle = middleName->text().trimmed();
             const QString phone = registerPhone->text().trimmed();
-            const QString password = registerPassword->text();
-            if (first.isEmpty() || last.isEmpty()) {
-                QMessageBox::warning(&dialog, "Missing details", "Enter your first and last name.");
+            const ActionResult result = manager_.registerCustomer(fileManager_,
+                firstName->text().trimmed().toStdString(), lastName->text().trimmed().toStdString(),
+                middleName->text().trimmed().toStdString(), phone.toStdString(),
+                registerPassword->text().toStdString(), confirmPassword->text().toStdString());
+            if (!result.ok) {
+                showResult(result);
                 return;
             }
-            if (!QRegularExpression("^\\+375[0-9]{9}$").match(phone).hasMatch()) {
-                QMessageBox::warning(&dialog, "Invalid phone number", "Enter a phone number in the format +375XXXXXXXXX.");
-                return;
-            }
-            if (password.size() < 8) {
-                QMessageBox::warning(&dialog, "Weak password", "Use a password containing at least 8 characters.");
-                return;
-            }
-            if (password != confirmPassword->text()) {
-                QMessageBox::warning(&dialog, "Password mismatch", "The passwords do not match.");
-                return;
-            }
-            CustomerAccounts accounts;
-            const QString accountPath = QDir(dataDirectory_).absoluteFilePath("customer_accounts.txt");
-            if (!readCustomerAccounts(accountPath, accounts, &errorMessage)) {
-                QMessageBox::critical(&dialog, "Account file error", errorMessage);
-                return;
-            }
-            if (accounts.contains(phone)) {
-                QMessageBox::warning(&dialog, "Account already exists", "An account already exists for this phone number. Use the Sign In tab.");
-                return;
-            }
-            Person* existingPerson = manager_.findPerson(phone.toStdString());
-            Client* client = dynamic_cast<Client*>(existingPerson);
-            bool newClientCreated = false;
-            if (existingPerson && !client) {
-                QMessageBox::warning(&dialog, "Phone number unavailable", "This phone number belongs to an employee record.");
-                return;
-            }
-            if (client) {
-                const bool sameFirst = QString::fromStdString(client->getFirstName()).compare(first, Qt::CaseInsensitive) == 0;
-                const bool sameLast = QString::fromStdString(client->getLastName()).compare(last, Qt::CaseInsensitive) == 0;
-                if (!sameFirst || !sameLast) {
-                    QMessageBox::warning(&dialog, "Customer record mismatch", "The name does not match the existing customer record for this phone number.");
-                    return;
-                }
-            }
-            else {
-                try {
-                    client = new Client(first.toStdString(), last.toStdString(), middle.toStdString(), phone.toStdString(), 0);
-                    manager_.addPerson(client);
-                    newClientCreated = true;
-                }
-                catch (const std::exception& error) {
-                    delete client;
-                    QMessageBox::critical(&dialog, "Account creation failed", QString::fromUtf8(error.what()));
-                    return;
-                }
-            }
-            const QString salt = QUuid::createUuid().toString(QUuid::WithoutBraces);
-            accounts.insert(phone, { salt, customerPasswordHash(salt, password) });
-            if (!writeCustomerAccounts(accountPath, accounts, &errorMessage)) {
-                if (newClientCreated) {
-                    try { manager_.removePerson(phone.toStdString()); }
-                    catch (...) {}
-                }
-                QMessageBox::critical(&dialog, "Account creation failed", errorMessage);
-                return;
-            }
-            try {
-                fileManager_.saveDatabase(manager_);
-            }
-            catch (const std::exception& error) {
-                accounts.remove(phone);
-                writeCustomerAccounts(accountPath, accounts, nullptr);
-                if (newClientCreated) {
-                    try { manager_.removePerson(phone.toStdString()); fileManager_.saveDatabase(manager_); }
-                    catch (...) {}
-                }
-                QMessageBox::critical(&dialog, "Account creation failed", QString::fromUtf8(error.what()));
-                return;
-            }
-            try {
-                fileManager_.writeLog("Customer account created for " + phone.toStdString());
-            }
-            catch (const std::exception& error) {
-                QMessageBox::warning(&dialog, "Activity log warning", QString::fromUtf8(error.what()));
-            }
+            if (!result.warning.empty())
+                QMessageBox::warning(&dialog, "Activity log warning", q(result.warning));
 
             currentCustomerPhone_ = phone;
             applyCustomerSession();
@@ -1931,7 +1564,7 @@ QWidget* AppMainWindow::createCustomerPage() {
 void AppMainWindow::refreshCustomerProfile() {
     if (!customerNameLabel_ || !customerBonusLabel_ || !customerOrdersTable_ || currentCustomerPhone_.isEmpty())
         return;
-    auto* client = dynamic_cast<Client*>(manager_.findPerson(currentCustomerPhone_.toStdString()));
+    auto* client = manager_.findClient(currentCustomerPhone_.toStdString());
     if (!client) {
         currentCustomerPhone_.clear();
         pages_->setCurrentWidget(welcomePage_);
@@ -1940,14 +1573,12 @@ void AppMainWindow::refreshCustomerProfile() {
 
     customerNameLabel_->setText(QString("WELCOME, %1").arg(QString::fromStdString(client->getFullName())));
     customerBonusLabel_->setText(QString("LOYALTY BALANCE: %1 POINTS  •  %2 DISCOUNT VALUE")
-        .arg(client->getBonus()).arg(money(static_cast<float>(client->getBonus()) / static_cast<float>(LoyaltyPolicy::pointsPerBynDiscount))));
+        .arg(client->getBonus()).arg(money(LoyaltyPolicy::calculateDiscount(client->getBonus()))));
     customerOrdersTable_->setRowCount(0);
 
     const auto& orders = manager_.getOrders();
-    for (int index = 0; index < static_cast<int>(orders.size()); ++index) {
+    for (const int index : manager_.getClientOrderIndices(currentCustomerPhone_.toStdString())) {
         const Order& order = orders[static_cast<std::size_t>(index)];
-        if (order.getClientPhoneNumber() != currentCustomerPhone_.toStdString())
-            continue;
         const int row = customerOrdersTable_->rowCount();
         customerOrdersTable_->insertRow(row);
         customerOrdersTable_->setItem(row, 0, new QTableWidgetItem(QString::number(index + 1)));
@@ -1961,8 +1592,7 @@ void AppMainWindow::refreshCustomerProfile() {
         customerOrdersTable_->setItem(row, 5, new QTableWidgetItem(money(order.calculateTotal())));
         customerOrdersTable_->setItem(row, 6, new QTableWidgetItem(money(order.getLoyaltyDiscount())));
         customerOrdersTable_->setItem(row, 7, new QTableWidgetItem(QString::number(order.getRedeemedBonusPoints())));
-        const int earnedPoints = order.getStatus() == OrderStatus::Served ? static_cast<int>(std::floor(order.calculatePayableTotal() + 0.0001f)) * LoyaltyPolicy::pointsEarnedPerByn : 0;
-        customerOrdersTable_->setItem(row, 8, new QTableWidgetItem(QString::number(earnedPoints)));
+        customerOrdersTable_->setItem(row, 8, new QTableWidgetItem(QString::number(order.getEarnedPoints())));
         customerOrdersTable_->setItem(row, 9, new QTableWidgetItem(money(order.calculatePayableTotal())));
         if (order.getStatus() == OrderStatus::Served) {
             auto* receiptButton = new QPushButton("Receipt");
@@ -2055,16 +1685,19 @@ void AppMainWindow::openNutritionAdvisor() {
         };
     refreshExcludedSummary();
 
-    for (const NutritionPreset& preset : nutritionPresets) {
-        auto* presetButton = actionButton(preset.title);
+    for (const NutritionPreset& preset : NutritionRequest::getPresets()) {
+        auto* presetButton = actionButton(q(preset.title));
         presetButton->setMinimumHeight(38);
-        presetButton->setToolTip(preset.hint);
+        presetButton->setToolTip(q(preset.hint));
         connect(presetButton, &QPushButton::clicked, this, [this, preset, maxCalories, minProtein, maxFats, maxCarbs, &excludedNames, refreshExcludedSummary]() {
             maxCalories->setValue(preset.maxCalories);
-            minProtein->setValue(preset.minProtein);
+            minProtein->setValue(preset.minProteins);
             maxFats->setValue(preset.maxFats);
             maxCarbs->setValue(preset.maxCarbs);
-            excludedNames = preset.vegan ? existingIngredientNames(manager_.getCatalog(), veganExcludedNames()) : QStringList();
+            excludedNames.clear();
+            if (preset.vegan)
+                for (const std::string& name : manager_.findExistingIngredientNames(NutritionRequest::getVeganExcludedNames()))
+                    excludedNames << q(name);
             refreshExcludedSummary();
             });
         presetRow->insertWidget(presetRow->count() - 1, presetButton);
@@ -2116,15 +1749,12 @@ void AppMainWindow::openNutritionAdvisor() {
     std::vector<OrderRecommendation> setRecommendations;
     std::vector<Recommendation> dishRecommendations;
 
-    auto buildRequest = [this, maxCalories, minProtein, maxFats, maxCarbs, &excludedNames]() {
-        NutritionRequest request;
-        if (maxCalories->value() > 0.0) request.setMaxCalories(static_cast<float>(maxCalories->value()));
-        if (minProtein->value() > 0.0) request.setMinProteins(static_cast<float>(minProtein->value()));
-        if (maxFats->value() > 0.0) request.setMaxFats(static_cast<float>(maxFats->value()));
-        if (maxCarbs->value() > 0.0) request.setMaxCarbs(static_cast<float>(maxCarbs->value()));
+    auto buildRequest = [maxCalories, minProtein, maxFats, maxCarbs, &excludedNames]() {
+        std::vector<std::string> excluded;
         for (const QString& name : excludedNames)
-            request.addExcludedIngredient(name.toStdString());
-        return request;
+            excluded.push_back(name.toStdString());
+        return NutritionRequest::fromLimits(static_cast<float>(maxCalories->value()), static_cast<float>(minProtein->value()),
+            static_cast<float>(maxFats->value()), static_cast<float>(maxCarbs->value()), excluded);
         };
 
     connect(findSetsButton, &QPushButton::clicked, this, [this, &dialog, &setRecommendations, setsList, resultTabs, buildRequest]() {
@@ -2134,8 +1764,7 @@ void AppMainWindow::openNutritionAdvisor() {
                 QMessageBox::information(&dialog, "Set nutrition goals", "Enter at least one nutrition limit or an ingredient to exclude.");
                 return;
             }
-            OrderBuilder builder;
-            setRecommendations = builder.buildRecommendations(manager_, request, 2, 3, 8);
+            setRecommendations = manager_.recommendMealCombinations(request);
             setsList->clear();
             if (setRecommendations.empty()) {
                 setsList->addItem("No meal combinations match these limits. Try relaxing one or more criteria.");
@@ -2171,8 +1800,7 @@ void AppMainWindow::openNutritionAdvisor() {
                 QMessageBox::information(&dialog, "Set nutrition goals", "Enter at least one nutrition limit or an ingredient to exclude.");
                 return;
             }
-            NutritionAdvisor advisor;
-            dishRecommendations = advisor.recommend(manager_, request);
+            dishRecommendations = manager_.recommendDishes(request);
             dishesList->clear();
             if (dishRecommendations.empty()) {
                 dishesList->addItem("No individual menu items match these limits. Try relaxing one or more criteria.");
@@ -2267,12 +1895,15 @@ bool AppMainWindow::chooseExcludedIngredients(QWidget* parent, QStringList& sele
             list->item(row)->setSelected(true);
     root->addWidget(list, 1);
 
-    for (const IngredientGroup& group : ingredientGroups()) {
-        auto* groupButton = actionButton(group.title.toUpper());
+    for (const IngredientGroup& group : NutritionRequest::getIngredientGroups()) {
+        auto* groupButton = actionButton(q(group.title).toUpper());
         groupButton->setMinimumHeight(34);
-        connect(groupButton, &QPushButton::clicked, &dialog, [list, group]() {
+        QStringList groupNames;
+        for (const std::string& name : group.names)
+            groupNames << q(name);
+        connect(groupButton, &QPushButton::clicked, &dialog, [list, groupNames]() {
             for (int row = 0; row < list->count(); ++row)
-                if (group.names.contains(list->item(row)->text(), Qt::CaseInsensitive))
+                if (groupNames.contains(list->item(row)->text(), Qt::CaseInsensitive))
                     list->item(row)->setSelected(true);
             });
         groupRow->insertWidget(groupRow->count() - 1, groupButton);
@@ -2314,23 +1945,14 @@ bool AppMainWindow::chooseExcludedIngredients(QWidget* parent, QStringList& sele
     return true;
 }
 
-QString AppMainWindow::receiptPath(int orderIndex) const {
-    return QDir(dataDirectory_).absoluteFilePath(QString("receipts/receipt_%1.txt").arg(orderIndex + 1, 4, 10, QChar('0')));
-}
-
 void AppMainWindow::showReceipt(int orderIndex) {
     QString text;
-    QFile file(receiptPath(orderIndex));
-    if (file.open(QIODevice::ReadOnly | QIODevice::Text))
-        text = QString::fromUtf8(file.readAll());
-    else {
-        try {
-            text = q(fileManager_.buildReceipt(manager_, orderIndex, 0));
-        }
-        catch (const std::exception& error) {
-            QMessageBox::critical(this, "Receipt error", QString::fromUtf8(error.what()));
-            return;
-        }
+    try {
+        text = q(manager_.getReceiptText(fileManager_, orderIndex));
+    }
+    catch (const std::exception& error) {
+        QMessageBox::critical(this, "Receipt error", QString::fromUtf8(error.what()));
+        return;
     }
 
     QDialog dialog(this);
@@ -2366,13 +1988,11 @@ void AppMainWindow::returnToWelcome() {
 }
 
 void AppMainWindow::closeEvent(QCloseEvent* event) {
-    try {
-        fileManager_.saveDatabase(manager_);
-    }
-    catch (const std::exception& error) {
+    const SaveReport report = fileManager_.saveAll(manager_, "Application closed", true);
+    if (!report.saved) {
         const auto answer = QMessageBox::warning(this, "Database save error",
             QString("The restaurant database could not be saved:\n%1\n\nClose the application anyway?")
-            .arg(QString::fromUtf8(error.what())),
+            .arg(q(report.error)),
             QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
         if (answer == QMessageBox::No) {
             event->ignore();
@@ -2382,14 +2002,10 @@ void AppMainWindow::closeEvent(QCloseEvent* event) {
         return;
     }
 
-    try { fileManager_.writeLog("Application closed"); }
-    catch (const std::exception& error) {
-        QMessageBox::warning(this, "Activity log warning", QString::fromUtf8(error.what()));
-    }
-    try { fileManager_.generateReport(manager_); }
-    catch (const std::exception& error) {
-        QMessageBox::warning(this, "Report warning", QString::fromUtf8(error.what()));
-    }
+    if (!report.logWarning.empty())
+        QMessageBox::warning(this, "Activity log warning", q(report.logWarning));
+    if (!report.reportWarning.empty())
+        QMessageBox::warning(this, "Report warning", q(report.reportWarning));
     event->accept();
 }
 void AppMainWindow::addMenuItemFromAdmin(bool seasonal)
@@ -2492,7 +2108,7 @@ void AppMainWindow::addMenuItemFromAdmin(bool seasonal)
     }
 
     try {
-        Recipe recipe(portionsSpin->value());
+        std::vector<RecipeLine> recipeLines;
 
         for (QListWidgetItem* item : selected) {
             bool amountOk = false;
@@ -2511,46 +2127,21 @@ void AppMainWindow::addMenuItemFromAdmin(bool seasonal)
             if (!amountOk)
                 return;
 
-            recipe.addIngredient(
-                static_cast<float>(amount),
-                item->text().toStdString(),
-                manager_.getCatalog()
-            );
+            recipeLines.push_back({ item->text().toStdString(), static_cast<float>(amount) });
         }
 
-        MenuObject* object = nullptr;
-
-        if (typeCombo->currentText() == "Dish") {
-            object = new Dish(
-                title.toStdString(),
-                static_cast<float>(priceSpin->value()),
-                category.toStdString(),
-                recipe,
-                extra2->value(),
-                extra1->value()
-            );
-        }
-        else {
-            object = new Drink(
-                title.toStdString(),
-                static_cast<float>(priceSpin->value()),
-                category.toStdString(),
-                recipe,
-                extra1->value(),
-                coldCheck->isChecked()
-            );
-        }
-
-        try {
-            if (seasonal)
-                manager_.addToSeasonalMenu(object);
-            else
-                manager_.addToMainMenu(object);
-        }
-        catch (...) {
-            delete object;
-            throw;
-        }
+        manager_.addMenuItem(
+            seasonal,
+            typeCombo->currentText() == "Dish",
+            title.toStdString(),
+            category.toStdString(),
+            static_cast<float>(priceSpin->value()),
+            portionsSpin->value(),
+            recipeLines,
+            extra1->value(),
+            extra2->value(),
+            coldCheck->isChecked()
+        );
 
         if (!persist("Added menu item: " + title)) {
             return;

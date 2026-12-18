@@ -217,6 +217,7 @@
     <ClInclude Include="h\nutritionValue.h" />
     <ClInclude Include="h\order.h" />
     <ClInclude Include="h\orderBuilder.h" />
+    <ClInclude Include="h\passwordHasher.h" />
     <ClInclude Include="h\person.h" />
     <ClInclude Include="h\recipe.h" />
     <ClInclude Include="h\restaurantManager.h" />

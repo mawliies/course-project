@@ -827,7 +827,7 @@ PEOPLE
 "+375336767666"
 115
 ORDERS
-6
+7
 "+375293953788"
 3
 3 0
@@ -894,5 +894,13 @@ ORDERS
 2
 "The Frost — Venison & Blackcurrant"
 1 32.5
+"Solstice — Saffron Pumpkin Velouté"
+1 16.5
+"+375293953788"
+1
+1 1
+0 0
+"+375447770003"
+1
 "Solstice — Saffron Pumpkin Velouté"
 1 16.5

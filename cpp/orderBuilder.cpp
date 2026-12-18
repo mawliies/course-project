@@ -24,9 +24,9 @@ bool OrderBuilder::containsExcludedIngredient(const MenuObject* object, const Nu
     if (object == nullptr)
         return true;
     const auto& ingredients = object->getRecipe().getIngredients();
-    return std::any_of(ingredients.begin(),ingredients.end(),[&request](const RecipeIngredient& ingredient) {
+    return std::any_of(ingredients.begin(), ingredients.end(), [&request](const RecipeIngredient& ingredient) {
         return request.isIngredientExcluded(ingredient.name);
-    }
+        }
     );
 }
 bool OrderBuilder::satisfiesLimits(const NutritionValue& nutrition, const NutritionRequest& request) const {
@@ -42,7 +42,7 @@ bool OrderBuilder::satisfiesLimits(const NutritionValue& nutrition, const Nutrit
     return true;
 }
 
-float OrderBuilder::calculateScore(const NutritionValue& nutrition,const NutritionRequest& request) const {
+float OrderBuilder::calculateScore(const NutritionValue& nutrition, const NutritionRequest& request) const {
     float totalScore = 0;
     int criteriaCount = 0;
     if (request.getMaxCalories() > 0) {
@@ -52,7 +52,7 @@ float OrderBuilder::calculateScore(const NutritionValue& nutrition,const Nutriti
         ++criteriaCount;
     }
     if (request.getMinProteins() > 0) {
-        float ratio = (nutrition.getProteins() - request.getMinProteins()) /request.getMinProteins();
+        float ratio = (nutrition.getProteins() - request.getMinProteins()) / request.getMinProteins();
         ratio = std::max(0.0f, std::min(1.0f, ratio));
         totalScore += 70.0f + 30.0f * ratio;
         ++criteriaCount;
@@ -64,7 +64,7 @@ float OrderBuilder::calculateScore(const NutritionValue& nutrition,const Nutriti
         ++criteriaCount;
     }
     if (request.getMaxCarbs() > 0) {
-        float ratio =(request.getMaxCarbs() - nutrition.getCarbs()) /request.getMaxCarbs();
+        float ratio = (request.getMaxCarbs() - nutrition.getCarbs()) / request.getMaxCarbs();
         ratio = std::max(0.0f, std::min(1.0f, ratio));
         totalScore += 70.0f + 30.0f * ratio;
         ++criteriaCount;
@@ -107,7 +107,7 @@ void OrderBuilder::searchCombinations(const std::vector<Candidate>& candidates, 
         selected.pop_back();
     }
 }
-
+//
 std::vector<OrderRecommendation> OrderBuilder::buildRecommendations(const RestaurantManager& manager, const NutritionRequest& request, std::size_t minItems, std::size_t maxItems, std::size_t maxResults) const {
     if (!request.hasCriteria())
         throw InvalidOperationException("Set at least one nutrition limit or excluded ingredient");
@@ -115,40 +115,30 @@ std::vector<OrderRecommendation> OrderBuilder::buildRecommendations(const Restau
         throw InvalidDataException("Invalid order combination size");
     if (maxItems > 5)
         throw InvalidDataException("Maximum number of positions in combination is 5");
-    if (maxResults == 0)
-        return {};
 
     const IngredientCatalog& catalog = manager.getCatalog();
     const std::vector<const MenuObject*> availableItems = manager.getAvailableMenuItems();
     std::vector<Candidate> candidates;
     candidates.reserve(availableItems.size());
     for (const MenuObject* object : availableItems) {
-        if (object == nullptr)
-            continue;
         if (containsExcludedIngredient(object, request))
             continue;
-        NutritionValue nutrition = object->getRecipe().calculateNutrition(catalog);
-        Candidate candidate = { object,nutrition, object->getPrice() };
-        candidates.push_back(candidate);
+        candidates.push_back(Candidate{ object, object->getRecipe().calculateNutrition(catalog), object->getPrice() });
     }
-    if (candidates.size() < minItems)
-        return {};
-    if (maxItems > candidates.size())
-        maxItems = candidates.size();
     std::vector<OrderRecommendation> results;
     std::vector<OrderSelection> selected;
     searchCombinations(candidates, request, minItems, maxItems, 0, selected, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, results);
-    std::stable_sort(results.begin(), results.end(), [](const OrderRecommendation& first,const OrderRecommendation& second) {
+    std::stable_sort(results.begin(), results.end(), [](const OrderRecommendation& first, const OrderRecommendation& second) {
         if (first.getScore() != second.getScore())
             return first.getScore() > second.getScore();
         return first.getTotalPrice() < second.getTotalPrice();
-    }
+        }
     );
     if (results.size() > maxResults)
         results.erase(results.begin() + maxResults, results.end());
     return results;
 }
-
+//
 Order OrderBuilder::createOrder(const OrderRecommendation& recommendation, const std::string& clientPhoneNumber, int guestCount) const {
     if (clientPhoneNumber.empty())
         throw InvalidDataException("Client phone number cannot be empty");

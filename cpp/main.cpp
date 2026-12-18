@@ -156,7 +156,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    AppMainWindow window(manager, fileManager, dataDirectory);
+    AppMainWindow window(manager, fileManager);
     window.show();
     return application.exec();
 }

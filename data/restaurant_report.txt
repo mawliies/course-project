@@ -1,7 +1,7 @@
 ========================================
          RESTAURANT REPORT
 ========================================
-Generated: 2026-12-10 16:47:04
+Generated: 2026-12-14 23:45:29
 
 ========================================
           INGREDIENT CATALOG
@@ -1214,13 +1214,13 @@ Recipe ingredients:
               DINING ROOM
 ========================================
 Total tables: 8
-Available tables: 7
-Occupied tables: 1
+Available tables: 6
+Occupied tables: 2
 
 Table #1
 Capacity: 2
-Occupied seats: 0
-Status: Available
+Occupied seats: 1
+Status: Occupied
 ----------------------------------------
 Table #2
 Capacity: 2
@@ -1342,7 +1342,7 @@ Bonus point: 115
 ========================================
                 ORDERS
 ========================================
-Total orders: 6
+Total orders: 7
 
 Order #1
 Client phone: +375293953788
@@ -1467,4 +1467,18 @@ Subtotal: 49.00
 Loyalty points redeemed: 0
 Loyalty discount: 0.00
 Amount due: 49.00
+----------------------------------------
+Order #7
+Client phone: +375293953788
+Waiter phone: +375447770003
+Status: New
+Items:
+  Solstice — Saffron Pumpkin Velouté
+    Amount: 1
+    Price at order: 16.50
+    Subtotal: 16.50
+Subtotal: 16.50
+Loyalty points redeemed: 0
+Loyalty discount: 0.00
+Amount due: 16.50
 ----------------------------------------

@@ -5,6 +5,7 @@
 #include <QStringList>
 #include <vector>
 #include <string>
+#include "order.h"
 
 class RestaurantManager;
 class FileManager;
@@ -24,19 +25,12 @@ class AppMainWindow final : public QMainWindow {
 public:
     AppMainWindow(RestaurantManager& manager,
         FileManager& fileManager,
-        const QString& dataDirectory,
         QWidget* parent = nullptr);
 protected:
     void closeEvent(QCloseEvent* event) override;
 private:
-    struct CartEntry {
-        const MenuObject* item = nullptr;
-        int quantity = 0;
-    };
-
     RestaurantManager& manager_;
     FileManager& fileManager_;
-    QString dataDirectory_;
 
     QStackedWidget* pages_ = nullptr;
     QWidget* welcomePage_ = nullptr;
@@ -59,7 +53,7 @@ private:
     QLabel* payableTotalLabel_ = nullptr;
     QLabel* bonusAvailabilityLabel_ = nullptr;
     QSpinBox* redeemPointsSpin_ = nullptr;
-    std::vector<CartEntry> cart_;
+    Cart cart_;
 
     QTableWidget* managerOrdersTable_ = nullptr;
     QTableWidget* managerTablesTable_ = nullptr;
@@ -87,7 +81,6 @@ private:
     void openNutritionAdvisor();
     bool chooseExcludedIngredients(QWidget* parent, QStringList& selectedNames);
     void showReceipt(int orderIndex);
-    QString receiptPath(int orderIndex) const;
     void showAboutDialog();
     bool askGuestsAndTable(int& guestCount, int& tableNumber);
     void rebuildMenuCards();
@@ -109,7 +102,6 @@ private:
 
     void addMenuItemFromAdmin(bool seasonal);
     void removeMenuItem(const QString& name, bool seasonal);
-    bool verifyManagerCredentials(const QString& username, const QString& password) const;
     bool persist(const QString& action, bool generateReport = false);
     void returnToWelcome();
 };

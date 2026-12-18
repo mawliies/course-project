@@ -1,6 +1,63 @@
 #include "order.h"
 #include"AllExceptions.h"
 #include <cmath>
+float LoyaltyPolicy::calculateDiscount(int points) {
+	return static_cast<float>(points) / static_cast<float>(pointsPerBynDiscount);
+}
+int LoyaltyPolicy::calculateEarnedPoints(float amountPaid) {
+	return static_cast<int>(std::floor(amountPaid + 0.0001f)) * pointsEarnedPerByn;
+}
+int LoyaltyPolicy::calculateMaxRedeemablePoints(float subtotal, int availablePoints) {
+	int maximum = 0;
+	if (subtotal > 0.0f)
+		maximum = static_cast<int>(std::floor(subtotal * pointsPerBynDiscount + 0.0001f));
+	if (availablePoints < 0)
+		availablePoints = 0;
+	return maximum < availablePoints ? maximum : availablePoints;
+}
+std::string orderStatusName(OrderStatus status) {
+	switch (status) {
+	case OrderStatus::Draft: return "Draft";
+	case OrderStatus::New: return "New";
+	case OrderStatus::Ready: return "Ready";
+	case OrderStatus::Served: return "Served";
+	case OrderStatus::Cancelled: return "Cancelled";
+	case OrderStatus::Preparing: return "Preparing";
+	}
+	return "Unknown";
+}
+
+void Cart::add(const MenuObject* item, int quantity) {
+	if (item == nullptr || quantity <= 0)
+		return;
+	for (CartEntry& entry : entries)
+		if (entry.item == item) {
+			entry.quantity += quantity;
+			return;
+		}
+	entries.push_back({ item, quantity });
+}
+void Cart::removeAt(int index) {
+	if (index >= 0 && index < static_cast<int>(entries.size()))
+		entries.erase(entries.begin() + index);
+}
+void Cart::clear() {
+	entries.clear();
+}
+bool Cart::isEmpty() const {
+	return entries.empty();
+}
+const std::vector<CartEntry>& Cart::getEntries() const {
+	return entries;
+}
+float Cart::calculateSubtotal() const {
+	float subtotal = 0.0f;
+	for (const CartEntry& entry : entries)
+		if (entry.item != nullptr)
+			subtotal += entry.item->getPrice() * entry.quantity;
+	return subtotal;
+}
+
 Order::Order(const std::string& clientPhoneNumber, OrderStatus status, int guestCount) : clientPhoneNumber(clientPhoneNumber), status(status), guestCount(guestCount), tableNumber(0), loyaltyDiscount(0.0f), redeemedBonusPoints(0) {
 
 	if (clientPhoneNumber.empty())
@@ -71,6 +128,12 @@ float Order::calculatePayableTotal() const {
 	const float payable = calculateTotal() - loyaltyDiscount;
 	return payable > 0.0f ? payable : 0.0f;
 }
+int Order::calculateEarnedPoints() const {
+	return LoyaltyPolicy::calculateEarnedPoints(calculatePayableTotal());
+}
+int Order::getEarnedPoints() const {
+	return getStatus() == OrderStatus::Served ? calculateEarnedPoints() : 0;
+}
 float Order::getLoyaltyDiscount() const {
 	return loyaltyDiscount;
 }
@@ -80,7 +143,7 @@ int Order::getRedeemedBonusPoints() const {
 void Order::applyLoyaltyRedemption(int points, float discountAmount) {
 	if (points < 0 || discountAmount < 0.0f)
 		throw InvalidAmountException("Loyalty redemption cannot be negative");
-	const float expectedDiscount = static_cast<float>(points) / static_cast<float>(LoyaltyPolicy::pointsPerBynDiscount);
+	const float expectedDiscount = LoyaltyPolicy::calculateDiscount(points);
 	if (std::fabs(expectedDiscount - discountAmount) > 0.0051f)
 		throw InvalidDataException("Loyalty redemption must use 100 points per 1 BYN");
 	if (discountAmount > calculateTotal() + 0.0001f)

@@ -194,6 +194,9 @@
     <ClInclude Include="h\appMainWindow.h">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
+    <ClInclude Include="h\passwordHasher.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="resources\styles\arcanum.qss">

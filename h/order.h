@@ -9,6 +9,9 @@ class RestaurantManager;
 namespace LoyaltyPolicy {
     inline constexpr int pointsPerBynDiscount = 100;
     inline constexpr int pointsEarnedPerByn = 1;
+    float calculateDiscount(int points);
+    int calculateEarnedPoints(float amountPaid);
+    int calculateMaxRedeemablePoints(float subtotal, int availablePoints);
 }
 
 struct OrderItem {
@@ -22,7 +25,25 @@ enum class OrderStatus {
     Ready,
     Served,
     Cancelled,
-    Preparing 
+    Preparing // appended to preserve numeric values in existing database files
+};
+std::string orderStatusName(OrderStatus status);
+
+struct CartEntry {
+    const MenuObject* item = nullptr;
+    int quantity = 0;
+};
+
+class Cart {
+private:
+    std::vector<CartEntry> entries;
+public:
+    void add(const MenuObject* item, int quantity);
+    void removeAt(int index);
+    void clear();
+    bool isEmpty() const;
+    const std::vector<CartEntry>& getEntries() const;
+    float calculateSubtotal() const;
 };
 
 class Order {
@@ -48,6 +69,8 @@ public:
     void restore(const OrderItem& item);
     float calculateTotal() const;
     float calculatePayableTotal() const;
+    int calculateEarnedPoints() const;
+    int getEarnedPoints() const;
     float getLoyaltyDiscount() const;
     int getRedeemedBonusPoints() const;
     void applyLoyaltyRedemption(int points, float discountAmount);

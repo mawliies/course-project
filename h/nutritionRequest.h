@@ -1,6 +1,22 @@
 #pragma once
 #include <set>
 #include <string>
+#include <vector>
+
+struct NutritionPreset {
+    std::string title;
+    std::string hint;
+    float maxCalories;
+    float minProteins;
+    float maxFats;
+    float maxCarbs;
+    bool vegan;
+};
+
+struct IngredientGroup {
+    std::string title;
+    std::vector<std::string> names;
+};
 
 class NutritionRequest {
 private:
@@ -27,4 +43,8 @@ public:
     const std::set<std::string>& getExcludedIngredients() const;
     bool hasNutritionLimits() const;
     bool hasCriteria() const;
+    static NutritionRequest fromLimits(float maxCalories, float minProteins, float maxFats, float maxCarbs, const std::vector<std::string>& excludedIngredients);
+    static const std::vector<NutritionPreset>& getPresets();
+    static const std::vector<IngredientGroup>& getIngredientGroups();
+    static std::vector<std::string> getVeganExcludedNames();
 };

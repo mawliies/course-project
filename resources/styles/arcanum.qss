@@ -178,7 +178,7 @@ QHeaderView::section {
 }
 QTableWidget::item {
     color: #E8E1D5;
-    padding: 9px 10px;
+    padding: 4px 10px;
     border: none;
 }
 QTableWidget::item:hover { background-color: #202E42; }
@@ -188,7 +188,8 @@ QToolButton#RowMenuButton, QPushButton#RowButton {
     background-color: transparent;
     border: 1px solid #90784F;
     border-radius: 7px;
-    padding: 5px 14px;
+    padding: 0px 14px;
+    min-height: 28px;
     font-weight: 600;
 }
 QToolButton#RowMenuButton:hover, QPushButton#RowButton:hover {
@@ -560,3 +561,30 @@ QWidget#CustomerAccountPage QPushButton#RowButton {
     border: 1px solid #90784F;
     padding: 5px 14px;
 }
+
+/* ==========================================
+   TABLE CHOICE DIALOG
+   ========================================== */
+QDialog#TableDialog { background-color: #101722; color: #F4E8D1; }
+QDialog#TableDialog QLabel { color: #F4E8D1; background-color: transparent; }
+QDialog#TableDialog QLabel#SectionTitle { color: #D6BC87; }
+QDialog#TableDialog QLabel#HintText { color: #B9B2A3; }
+QDialog#TableDialog QSpinBox, QDialog#TableDialog QComboBox {
+    background-color: #F2EFE8;
+    color: #252A32;
+    border: 2px solid #C6A66A;
+    border-radius: 8px;
+    padding: 8px 10px;
+    min-height: 24px;
+}
+QDialog#TableDialog QComboBox QAbstractItemView {
+    background-color: #F2EFE8;
+    color: #252A32;
+    selection-background-color: #C6A66A;
+    selection-color: #171B22;
+}
+QDialog#TableDialog QPushButton:disabled { background-color: #3A4452; color: #8C94A0; }
+QDialog#TableDialog QMessageBox QLabel { color: #252A32; }
+
+/* Menu lists: no light background behind the cards */
+QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; }

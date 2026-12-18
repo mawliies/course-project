@@ -1,6 +1,35 @@
 #include"restaurantManager.h"
 #include "AllExceptions.h"
+#include "fileManager.h"
+#include "nutritionRequest.h"
+#include "nutritionAdvisor.h"
+#include "orderBuilder.h"
+#include "passwordHasher.h"
+#include "dish.h"
+#include "drink.h"
+#include <algorithm>
+#include <cmath>
+#include <ctime>
+#include <numeric>
 #include <random>
+namespace {
+	bool isValidCustomerPhone(const std::string& phoneNumber) {
+		if (phoneNumber.size() != 13 || phoneNumber.compare(0, 4, "+375") != 0)
+			return false;
+		return std::all_of(phoneNumber.begin() + 4, phoneNumber.end(), [](char symbol) { return symbol >= '0' && symbol <= '9'; });
+	}
+	bool equalIgnoringCase(const std::string& first, const std::string& second) {
+		return NutritionRequest().normalizeName(first) == NutritionRequest().normalizeName(second);
+	}
+	ActionResult failure(bool critical, const std::string& title, const std::string& message) {
+		ActionResult result;
+		result.ok = false;
+		result.critical = critical;
+		result.title = title;
+		result.message = message;
+		return result;
+	}
+}
 RestaurantManager::RestaurantManager() {}
 
 const IngredientCatalog& RestaurantManager::getCatalog()const {
@@ -72,6 +101,104 @@ void RestaurantManager::printPeople(std::ostream& os) const {
 
 
 
+Client* RestaurantManager::findClient(const std::string& phoneNumber) {
+	return dynamic_cast<Client*>(findPerson(phoneNumber));
+}
+const Client* RestaurantManager::findClient(const std::string& phoneNumber) const {
+	return dynamic_cast<const Client*>(findPerson(phoneNumber));
+}
+int RestaurantManager::getClientPoints(const std::string& phoneNumber) const {
+	const Client* client = findClient(phoneNumber);
+	return client != nullptr ? std::max(0, client->getBonus()) : 0;
+}
+ActionResult RestaurantManager::signInCustomer(const FileManager& files, const std::string& phoneNumber, const std::string& password) const {
+	if (!isValidCustomerPhone(phoneNumber))
+		return failure(false, "Invalid phone number", "Enter a phone number in the format +375XXXXXXXXX.");
+	std::map<std::string, CustomerAccount> accounts;
+	std::string errorMessage;
+	if (!files.readCustomerAccounts(accounts, errorMessage))
+		return failure(true, "Account file error", errorMessage);
+	const auto record = accounts.find(phoneNumber);
+	const bool hasRecord = record != accounts.end() && !record->second.salt.empty() && !record->second.hash.empty();
+	if (findClient(phoneNumber) == nullptr || !hasRecord || PasswordHasher::hashPassword(record->second.salt, password) != record->second.hash)
+		return failure(false, "Sign-in failed", "The phone number or password is incorrect, or no account is registered for this phone number.");
+	return ActionResult();
+}
+ActionResult RestaurantManager::registerCustomer(const FileManager& files, const std::string& firstName, const std::string& lastName, const std::string& middleName, const std::string& phoneNumber, const std::string& password, const std::string& passwordConfirmation) {
+	if (firstName.empty() || lastName.empty())
+		return failure(false, "Missing details", "Enter your first and last name.");
+	if (!isValidCustomerPhone(phoneNumber))
+		return failure(false, "Invalid phone number", "Enter a phone number in the format +375XXXXXXXXX.");
+	if (password.size() < 8)
+		return failure(false, "Weak password", "Use a password containing at least 8 characters.");
+	if (password != passwordConfirmation)
+		return failure(false, "Password mismatch", "The passwords do not match.");
+
+	std::map<std::string, CustomerAccount> accounts;
+	std::string errorMessage;
+	if (!files.readCustomerAccounts(accounts, errorMessage))
+		return failure(true, "Account file error", errorMessage);
+	if (accounts.count(phoneNumber) != 0)
+		return failure(false, "Account already exists", "An account already exists for this phone number. Use the Sign In tab.");
+
+	Person* existingPerson = findPerson(phoneNumber);
+	Client* client = dynamic_cast<Client*>(existingPerson);
+	bool newClientCreated = false;
+	if (existingPerson != nullptr && client == nullptr)
+		return failure(false, "Phone number unavailable", "This phone number belongs to an employee record.");
+	if (client != nullptr) {
+		if (!equalIgnoringCase(client->getFirstName(), firstName) || !equalIgnoringCase(client->getLastName(), lastName))
+			return failure(false, "Customer record mismatch", "The name does not match the existing customer record for this phone number.");
+	}
+	else {
+		try {
+			client = new Client(firstName, lastName, middleName, phoneNumber, 0);
+			addPerson(client);
+			newClientCreated = true;
+		}
+		catch (const std::exception& error) {
+			delete client;
+			return failure(true, "Account creation failed", error.what());
+		}
+	}
+
+	const std::string salt = PasswordHasher::generateSalt();
+	accounts[phoneNumber] = { salt, PasswordHasher::hashPassword(salt, password) };
+	if (!files.writeCustomerAccounts(accounts, errorMessage)) {
+		if (newClientCreated) {
+			try { removePerson(phoneNumber); }
+			catch (...) {}
+		}
+		return failure(true, "Account creation failed", errorMessage);
+	}
+	try {
+		files.saveDatabase(*this);
+	}
+	catch (const std::exception& error) {
+		accounts.erase(phoneNumber);
+		files.writeCustomerAccounts(accounts, errorMessage);
+		if (newClientCreated) {
+			try { removePerson(phoneNumber); files.saveDatabase(*this); }
+			catch (...) {}
+		}
+		return failure(true, "Account creation failed", error.what());
+	}
+
+	ActionResult result;
+	try {
+		files.writeLog("Customer account created for " + phoneNumber);
+	}
+	catch (const std::exception& error) {
+		result.warning = error.what();
+	}
+	return result;
+}
+bool RestaurantManager::verifyManagerCredentials(const FileManager& files, const std::string& username, const std::string& password) const {
+	ManagerCredentials credentials;
+	if (!files.readManagerCredentials(credentials))
+		return false;
+	return username == credentials.username && PasswordHasher::hashPassword(credentials.salt, password) == credentials.hash;
+}
 std::vector<const Employee*> RestaurantManager::getWaiters() const {
 	std::vector<const Employee*> waiters;
 	for (int i = 0; i < people.getSize(); i++) {
@@ -182,6 +309,66 @@ void RestaurantManager::setSeasonalMenuPeriod(int ddBegin, int mmBegin, int yyyy
 		}
 	}
 }
+std::vector<const MenuObject*> RestaurantManager::getMainMenuDishes() const {
+	std::vector<const MenuObject*> result;
+	for (const MenuObject* object : mainMenu.getItems())
+		if (dynamic_cast<const Drink*>(object) == nullptr)
+			result.push_back(object);
+	return result;
+}
+std::vector<const MenuObject*> RestaurantManager::getMainMenuDrinks() const {
+	std::vector<const MenuObject*> result;
+	for (const MenuObject* object : mainMenu.getItems())
+		if (dynamic_cast<const Drink*>(object) != nullptr)
+			result.push_back(object);
+	return result;
+}
+std::vector<const MenuObject*> RestaurantManager::getSeasonalMenuDishes() const {
+	std::vector<const MenuObject*> result;
+	for (const MenuObject* object : seasonalMenu.getItems())
+		if (dynamic_cast<const Drink*>(object) == nullptr)
+			result.push_back(object);
+	return result;
+}
+std::vector<const MenuObject*> RestaurantManager::getSeasonalMenuDrinks() const {
+	std::vector<const MenuObject*> result;
+	for (const MenuObject* object : seasonalMenu.getItems())
+		if (dynamic_cast<const Drink*>(object) != nullptr)
+			result.push_back(object);
+	return result;
+}
+SeasonalMenuState RestaurantManager::getSeasonalMenuState() const {
+	if (seasonalMenu.isAvailable())
+		return SeasonalMenuState::Active;
+	if (seasonalMenu.getDayBegin() > 0 && seasonalMenu.getDayEnd() > 0)
+		return SeasonalMenuState::Scheduled;
+	return SeasonalMenuState::NotConfigured;
+}
+void RestaurantManager::addMenuItem(bool seasonal, bool isDish, const std::string& title, const std::string& category, float price, int portions, const std::vector<RecipeLine>& recipeLines, int weightOrVolume, int cookingTime, bool isCold) {
+	Recipe recipe(portions);
+	for (const RecipeLine& line : recipeLines)
+		recipe.addIngredient(line.second, line.first, catalog);
+
+	MenuObject* object = nullptr;
+	if (isDish)
+		object = new Dish(title, price, category, recipe, cookingTime, weightOrVolume);
+	else
+		object = new Drink(title, price, category, recipe, weightOrVolume, isCold);
+
+	try {
+		if (seasonal)
+			addToSeasonalMenu(object);
+		else
+			addToMainMenu(object);
+	}
+	catch (...) {
+		delete object;
+		throw;
+	}
+}
+void RestaurantManager::addIngredient(const std::string& name, MeasureUnit unit, float calories, float proteins, float fats, float carbs) {
+	addIngredient(Ingredient(name, NutritionValue(calories, proteins, fats, carbs), unit));
+}
 std::vector<const MenuObject*> RestaurantManager::getAvailableMenuItems() const {
 	std::vector<const MenuObject*> result = mainMenu.getItems();
 
@@ -255,6 +442,121 @@ OrderStatus RestaurantManager::getOrderStatus(int orderIndex) const {
 int RestaurantManager::getOrdersCount() const {
 	return orders.size();
 }
+int RestaurantManager::calculateRedeemableLimit(const std::string& clientPhoneNumber, float subtotal) const {
+	return LoyaltyPolicy::calculateMaxRedeemablePoints(subtotal, getClientPoints(clientPhoneNumber));
+}
+//
+int RestaurantManager::placeOrder(const std::string& clientPhoneNumber, const Cart& cart, int guestCount, int tableNumber, int pointsToRedeem) {
+	Client* client = findClient(clientPhoneNumber);
+	if (client == nullptr)
+		throw NotFoundException("Client: " + clientPhoneNumber);
+
+	if (pointsToRedeem > client->getBonus())
+		throw InvalidOperationException("The customer loyalty balance is insufficient for this redemption.");
+
+	int newOrderIndex = -1;
+	int redeemedPointsDeducted = 0;
+	try {
+		Order order(clientPhoneNumber, OrderStatus::Draft, guestCount);
+		for (const CartEntry& entry : cart.getEntries())
+			if (entry.item != nullptr)
+				order.addItem(*entry.item, entry.quantity);
+
+		if (pointsToRedeem > 0) {
+			order.applyLoyaltyRedemption(pointsToRedeem, LoyaltyPolicy::calculateDiscount(pointsToRedeem));
+			client->setBonus(client->getBonus() - pointsToRedeem);
+			redeemedPointsDeducted = pointsToRedeem;
+		}
+
+		addOrder(order);
+		newOrderIndex = getOrdersCount() - 1;
+		assignTableToOrder(newOrderIndex, tableNumber);
+		assignRandomWaiterToOrder(newOrderIndex);
+		setOrderStatus(newOrderIndex, OrderStatus::New);
+	}
+	catch (...) {
+		cancelPlacedOrder(newOrderIndex, clientPhoneNumber, redeemedPointsDeducted);
+		throw;
+	}
+	return newOrderIndex;
+}
+//
+void RestaurantManager::cancelPlacedOrder(int orderIndex, const std::string& clientPhoneNumber, int redeemedPoints) {
+	try { removeOrder(orderIndex); }
+	catch (...) {}
+	if (redeemedPoints > 0)
+		if (Client* client = findClient(clientPhoneNumber))
+			client->setBonus(client->getBonus() + redeemedPoints);
+}
+StatusChange RestaurantManager::changeOrderStatus(const FileManager& files, int orderIndex, OrderStatus requestedStatus) {
+	const OrderStatus currentStatus = getOrderStatus(orderIndex);
+	if (requestedStatus == OrderStatus::Preparing && currentStatus != OrderStatus::New)
+		throw InvalidOperationException("Only a new order can enter preparation.");
+	if (requestedStatus == OrderStatus::Ready && currentStatus != OrderStatus::Preparing)
+		throw InvalidOperationException("Only an order in preparation can be marked ready.");
+	if (requestedStatus == OrderStatus::Served && currentStatus != OrderStatus::Ready)
+		throw InvalidOperationException("Only a ready order can be marked as served.");
+	if (requestedStatus == OrderStatus::Cancelled
+		&& currentStatus != OrderStatus::New
+		&& currentStatus != OrderStatus::Preparing
+		&& currentStatus != OrderStatus::Ready)
+		throw InvalidOperationException("Only active orders can be cancelled.");
+
+	StatusChange change;
+	float amountPaid = 0.0f;
+	bool rewardEligible = false;
+	if (requestedStatus == OrderStatus::Served) {
+		const Order& order = findOrder(orderIndex);
+		change.clientPhoneNumber = order.getClientPhoneNumber();
+		amountPaid = order.calculatePayableTotal();
+		rewardEligible = findClient(change.clientPhoneNumber) != nullptr;
+		change.receiptText = files.buildReceipt(*this, orderIndex, std::time(nullptr));
+	}
+
+	setOrderStatus(orderIndex, requestedStatus);
+	if (requestedStatus == OrderStatus::Served && rewardEligible) {
+		if (Client* client = findClient(change.clientPhoneNumber)) {
+			change.creditedPoints = LoyaltyPolicy::calculateEarnedPoints(amountPaid);
+			if (change.creditedPoints > 0)
+				client->setBonus(client->getBonus() + change.creditedPoints);
+		}
+	}
+	change.logMessage = "Updated status of order #" + std::to_string(orderIndex + 1) + " to " + orderStatusName(requestedStatus);
+	if (change.creditedPoints > 0)
+		change.logMessage += "; credited " + std::to_string(change.creditedPoints) + " loyalty points to " + change.clientPhoneNumber;
+	return change;
+}
+std::string RestaurantManager::getReceiptText(const FileManager& files, int orderIndex) const {
+	std::string text;
+	if (files.loadReceipt(orderIndex, text))
+		return text;
+	return files.buildReceipt(*this, orderIndex, 0);
+}
+std::vector<int> RestaurantManager::getOrderIndicesForManager() const {
+	auto statusRank = [](OrderStatus status) {
+		switch (status) {
+		case OrderStatus::New: return 0;
+		case OrderStatus::Ready: return 1;
+		case OrderStatus::Preparing: return 2;
+		case OrderStatus::Served: return 3;
+		case OrderStatus::Cancelled: return 4;
+		default: return 5;
+		}
+		};
+	std::vector<int> indices(orders.size());
+	std::iota(indices.begin(), indices.end(), 0);
+	std::stable_sort(indices.begin(), indices.end(), [&](int left, int right) {
+		return statusRank(orders[static_cast<std::size_t>(left)].getStatus()) < statusRank(orders[static_cast<std::size_t>(right)].getStatus());
+		});
+	return indices;
+}
+std::vector<int> RestaurantManager::getClientOrderIndices(const std::string& clientPhoneNumber) const {
+	std::vector<int> indices;
+	for (int index = 0; index < static_cast<int>(orders.size()); ++index)
+		if (orders[static_cast<std::size_t>(index)].getClientPhoneNumber() == clientPhoneNumber)
+			indices.push_back(index);
+	return indices;
+}
 
 
 
@@ -274,6 +576,21 @@ const DiningTable* RestaurantManager::findTable(int number) const {
 }
 const DiningTable* RestaurantManager::findAvailableTable(int guestCount) const {
 	return diningRoom.findAvailableTable(guestCount);
+}
+std::vector<const DiningTable*> RestaurantManager::getSuitableTables(int guestCount) const {
+	std::vector<const DiningTable*> available = diningRoom.getAvailableTables(guestCount);
+	std::sort(available.begin(), available.end(), [](const DiningTable* left, const DiningTable* right) {
+		if (left->getCapacity() != right->getCapacity())
+			return left->getCapacity() < right->getCapacity();
+		return left->getNumber() < right->getNumber();
+		});
+	return available;
+}
+int RestaurantManager::getLargestTableCapacity() const {
+	int largest = 1;
+	for (const auto& pair : diningRoom.getTables())
+		largest = std::max(largest, pair.second.getCapacity());
+	return largest;
 }
 void RestaurantManager::assignTableToOrder(int orderIndex, int tableNumber) {
 	Order& order = findOrder(orderIndex);
@@ -321,6 +638,27 @@ std::string RestaurantManager::assignRandomWaiterToOrder(int orderIndex) {
 	const std::string phoneNumber = waiters[distribution(generator)]->getPhoneNumber();
 	assignWaiterToOrder(orderIndex, phoneNumber);
 	return phoneNumber;
+}
+
+
+
+
+
+std::vector<std::string> RestaurantManager::findExistingIngredientNames(const std::vector<std::string>& names) const {
+	std::vector<std::string> result;
+	for (const Ingredient& ingredient : catalog.getAll())
+		for (const std::string& name : names)
+			if (equalIgnoringCase(ingredient.getName(), name)) {
+				result.push_back(ingredient.getName());
+				break;
+			}
+	return result;
+}
+std::vector<OrderRecommendation> RestaurantManager::recommendMealCombinations(const NutritionRequest& request) const {
+	return OrderBuilder().buildRecommendations(*this, request, 2, 3, 8);
+}
+std::vector<Recommendation> RestaurantManager::recommendDishes(const NutritionRequest& request) const {
+	return NutritionAdvisor().recommend(*this, request);
 }
 
 

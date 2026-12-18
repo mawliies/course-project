@@ -6,7 +6,7 @@
 
 NutritionRequest::NutritionRequest() : maxCalories(0.0f), minProteins(0.0f), maxFats(0.0f), maxCarbs(0.0f) {}
 
-std::string NutritionRequest::normalizeName(const std::string& name) const{
+std::string NutritionRequest::normalizeName(const std::string& name) const {
     std::string result = name;
     std::transform(result.begin(), result.end(), result.begin(),
         [](unsigned char character) {
@@ -67,4 +67,42 @@ bool NutritionRequest::hasNutritionLimits() const {
 }
 bool NutritionRequest::hasCriteria() const {
     return hasNutritionLimits() || !excludedIngredients.empty();
+}
+
+NutritionRequest NutritionRequest::fromLimits(float maxCalories, float minProteins, float maxFats, float maxCarbs, const std::vector<std::string>& excludedIngredients) {
+    NutritionRequest request;
+    if (maxCalories > 0.0f) request.setMaxCalories(maxCalories);
+    if (minProteins > 0.0f) request.setMinProteins(minProteins);
+    if (maxFats > 0.0f) request.setMaxFats(maxFats);
+    if (maxCarbs > 0.0f) request.setMaxCarbs(maxCarbs);
+    for (const std::string& name : excludedIngredients)
+        request.addExcludedIngredient(name);
+    return request;
+}
+
+const std::vector<NutritionPreset>& NutritionRequest::getPresets() {
+    static const std::vector<NutritionPreset> presets = {
+        { "WEIGHT LOSS", "Calorie deficit: light, protein-rich meals.", 600.0f, 25.0f, 25.0f, 60.0f, false },
+        { "MUSCLE GAIN", "Calorie surplus: lots of protein and energy.", 1800.0f, 70.0f, 70.0f, 0.0f, false },
+        { "VEGAN", "No meat, fish, dairy or honey.", 1200.0f, 0.0f, 0.0f, 0.0f, true }
+    };
+    return presets;
+}
+
+const std::vector<IngredientGroup>& NutritionRequest::getIngredientGroups() {
+    static const std::vector<IngredientGroup> groups = {
+        { "Meat", { "Beef", "Chicken", "Duck Breast", "Lamb" } },
+        { "Seafood", { "Sea Bass", "Scallop", "Lobster" } },
+        { "Dairy", { "Milk", "Cream", "Cheese", "Butter", "Parmesan", "White Chocolate" } },
+        { "Nuts", { "Hazelnut", "Almond", "Pistachio", "Chestnut" } }
+    };
+    return groups;
+}
+
+std::vector<std::string> NutritionRequest::getVeganExcludedNames() {
+    std::vector<std::string> names = { "Honey" };
+    for (const IngredientGroup& group : getIngredientGroups())
+        if (group.title != "Nuts")
+            names.insert(names.end(), group.names.begin(), group.names.end());
+    return names;
 }
