@@ -77,21 +77,17 @@ namespace PasswordHasher {
             hex << std::setw(8) << part;
         return hex.str();
     }
-
-    // The password hash is SHA-256 of "salt|password", the same scheme the account files already use.
     inline std::string hashPassword(const std::string& salt, const std::string& password) {
         return sha256Hex(salt + "|" + password);
     }
-
-    // Random identifier in the 8-4-4-4-12 form, used as the per-account salt.
     inline std::string generateSalt() {
-        static std::mt19937_64 generator{ std::random_device{}() };
+        std::random_device randomSource;
         std::uniform_int_distribution<int> digit(0, 15);
         std::string salt;
         for (int i = 0; i < 32; ++i) {
             if (i == 8 || i == 12 || i == 16 || i == 20)
                 salt.push_back('-');
-            salt.push_back("0123456789abcdef"[digit(generator)]);
+            salt.push_back("0123456789abcdef"[digit(randomSource)]);
         }
         return salt;
     }

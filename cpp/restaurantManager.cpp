@@ -445,7 +445,6 @@ int RestaurantManager::getOrdersCount() const {
 int RestaurantManager::calculateRedeemableLimit(const std::string& clientPhoneNumber, float subtotal) const {
 	return LoyaltyPolicy::calculateMaxRedeemablePoints(subtotal, getClientPoints(clientPhoneNumber));
 }
-//
 int RestaurantManager::placeOrder(const std::string& clientPhoneNumber, const Cart& cart, int guestCount, int tableNumber, int pointsToRedeem) {
 	Client* client = findClient(clientPhoneNumber);
 	if (client == nullptr)
@@ -480,7 +479,6 @@ int RestaurantManager::placeOrder(const std::string& clientPhoneNumber, const Ca
 	}
 	return newOrderIndex;
 }
-//
 void RestaurantManager::cancelPlacedOrder(int orderIndex, const std::string& clientPhoneNumber, int redeemedPoints) {
 	try { removeOrder(orderIndex); }
 	catch (...) {}
@@ -633,9 +631,9 @@ std::string RestaurantManager::assignRandomWaiterToOrder(int orderIndex) {
 	const std::vector<const Employee*> waiters = getWaiters();
 	if (waiters.empty())
 		return "";
-	static std::mt19937 generator{ std::random_device{}() };
+	std::random_device randomSource;
 	std::uniform_int_distribution<std::size_t> distribution(0, waiters.size() - 1);
-	const std::string phoneNumber = waiters[distribution(generator)]->getPhoneNumber();
+	const std::string phoneNumber = waiters[distribution(randomSource)]->getPhoneNumber();
 	assignWaiterToOrder(orderIndex, phoneNumber);
 	return phoneNumber;
 }
