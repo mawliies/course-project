@@ -42,7 +42,7 @@ public:
 		return size;
 	}
 	T get(size_t i) const {
-		if (i >= size || data == nullptr) 
+		if (i >= size || data == nullptr)
 			return T();
 		return data[i];
 	}
@@ -61,12 +61,6 @@ public:
 			size++;
 		}
 	}
-	int findElement(const T& target) const {
-		for (size_t i = 0; i < size; i++)
-			if (data[i] == target)
-				return static_cast<int>(i);
-		return -1;
-	}
 	void removeAt(int idx) {
 		if (idx < 0 || static_cast<size_t>(idx) >= size)
 			return;
@@ -79,10 +73,6 @@ public:
 		data = nullptr;
 		size = 0;
 		capacity = 0;
-	}
-	void print() const {
-		for (size_t i = 0; i < size; i++)
-			std::cout << data[i] << std::endl;
 	}
 	~Collection() {
 		clear();

@@ -4,8 +4,8 @@ Menu::Menu() {}
 void Menu::addToMenu(MenuObject* object) {
 	if (object == nullptr)
 		throw InvalidDataException("Cannot add null menu object");
-	for (int i = 0; i < static_cast<int>(items.size()); i++) 
-		if (items[i] != nullptr && (items[i] == object || items[i]->getTitle() == object->getTitle())) 
+	for (int i = 0; i < static_cast<int>(items.size()); i++)
+		if (items[i] != nullptr && (items[i] == object || items[i]->getTitle() == object->getTitle()))
 			throw DuplicateDataException(object->getTitle());
 	items.push_back(object);
 }
@@ -19,7 +19,7 @@ void Menu::removeFromMenu(std::string name) {
 	const MenuObject* object = findInMenu(name);
 	if (object == nullptr)
 		throw NotFoundException(name);
-	for(int i=0;i<items.size();i++)
+	for (int i = 0; i < items.size(); i++)
 		if (items[i] == object) {
 			delete items[i];
 			items.erase(items.begin() + i);
@@ -36,15 +36,6 @@ std::vector<const MenuObject*> Menu::getItems() const {
 	}
 
 	return result;
-}
-void Menu::printMenu()const {
-	if (items.empty()) {
-		std::cout << "Menu is empty.\n";
-		return;
-	}
-	for (int i = 0; i < items.size(); i++) 
-		if (items[i] != nullptr)
-			items[i]->printInfo();
 }
 Menu::~Menu() {
 	for (int i = 0; i < items.size(); i++)

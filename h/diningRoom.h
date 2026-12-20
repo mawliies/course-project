@@ -13,8 +13,6 @@ public:
     void removeTable(int number);
     DiningTable* findTable(int number);
     const DiningTable* findTable(int number) const;
-    DiningTable* findAvailableTable(int guests);
-    const DiningTable* findAvailableTable(int guests) const;
     void occupyTable(int number, int guests);
     void releaseTable(int number);
     std::vector<const DiningTable*> getAvailableTables(int guests = 1) const;

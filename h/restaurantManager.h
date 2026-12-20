@@ -18,7 +18,6 @@ class NutritionRequest;
 class OrderRecommendation;
 class Recommendation;
 
-// Outcome of an operation the interface has to report to the user.
 struct ActionResult {
 	bool ok = true;
 	bool critical = false;
@@ -27,7 +26,6 @@ struct ActionResult {
 	std::string warning;
 };
 
-// Outcome of an order status change: what was credited to the client and what has to be logged and printed.
 struct StatusChange {
 	int creditedPoints = 0;
 	std::string clientPhoneNumber;
@@ -41,7 +39,6 @@ enum class SeasonalMenuState {
 	NotConfigured
 };
 
-// One ingredient of a new recipe: catalog name and amount per whole recipe.
 using RecipeLine = std::pair<std::string, float>;
 
 class RestaurantManager {
@@ -65,17 +62,11 @@ public:
 
 	void addIngredient(const Ingredient& ingredient);
 	void removeIngredient(const std::string& name);
-	const Ingredient* findIngredient(const std::string& name) const;
-	void printIngredients() const;
 
 	void addToMainMenu(MenuObject* object);
 	void addToSeasonalMenu(MenuObject* object);
 	void removeFromMainMenu(const std::string& name);
 	void removeFromSeasonalMenu(const std::string& name);
-	const MenuObject* findInMainMenu(const std::string& name) const;
-	const MenuObject* findInSeasonalMenu(const std::string& name) const;
-	void printMainMenu() const;
-	void printSeasonalMenu() const;
 	bool isSeasonalMenuAvailable() const;
 	void setMainMenuUpdateDate(int dd, int mm, int yyyy);
 	void setSeasonalMenuPeriod(int ddBegin, int mmBegin, int yyyyBegin, int ddEnd, int mmEnd, int yyyyEnd);
@@ -105,9 +96,6 @@ public:
 	void removeOrder(int index);
 	Order& findOrder(int index);
 	const Order& findOrder(int index) const;
-	void addItemToOrder(int orderIndex, const MenuObject& object, int amount);
-	void removeItemFromOrder(int orderIndex, const std::string& name);
-	float calculateOrderTotal(int orderIndex) const;
 	void setOrderStatus(int orderIndex, OrderStatus status);
 	OrderStatus getOrderStatus(int orderIndex) const;
 	int getOrdersCount() const;
@@ -123,10 +111,8 @@ public:
 	void addTable(int number, int capacity);
 	void removeTable(int number);
 	const DiningTable* findTable(int number) const;
-	const DiningTable* findAvailableTable(int guestCount) const;
 	std::vector<const DiningTable*> getSuitableTables(int guestCount) const;
 	int getLargestTableCapacity() const;
-	int assignAvailableTableToOrder(int orderIndex);
 	void assignTableToOrder(int orderIndex, int tableNumber);
 	void releaseTableFromOrder(int orderIndex);
 	void assignWaiterToOrder(int orderIndex, const std::string& waiterPhoneNumber);

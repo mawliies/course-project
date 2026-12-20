@@ -9,19 +9,11 @@ static bool isDateAfter(int dd1, int mm1, int yyyy1, int dd2, int mm2, int yyyy2
 	return dd1 > dd2;
 }
 static void validateDate(int dd, int mm, int yyyy) {
-	if (yyyy <= 0 || mm < 1 || mm > 12 || dd < 1 || dd > daysInMonth(mm, yyyy)) 
+	if (yyyy <= 0 || mm < 1 || mm > 12 || dd < 1 || dd > daysInMonth(mm, yyyy))
 		throw InvalidDateException(std::to_string(dd) + "." + std::to_string(mm) + "." + std::to_string(yyyy));
 }
 
-SeasonalMenu::SeasonalMenu(): ddBegin(0), mmBegin(0), yyyyBegin(0),ddEnd(0), mmEnd(0), yyyyEnd(0) {}
-SeasonalMenu::SeasonalMenu(int ddBegin, int mmBegin, int yyyyBegin, int ddEnd, int mmEnd, int yyyyEnd) {
-	this->ddBegin = ddBegin;
-	this->mmBegin = mmBegin;
-	this->yyyyBegin = yyyyBegin;
-	this->ddEnd = ddEnd;
-	this->mmEnd = mmEnd;
-	this->yyyyEnd = yyyyEnd;
-}
+SeasonalMenu::SeasonalMenu() : ddBegin(0), mmBegin(0), yyyyBegin(0), ddEnd(0), mmEnd(0), yyyyEnd(0) {}
 int SeasonalMenu::getDayBegin()const {
 	return this->ddBegin;
 }
@@ -42,9 +34,9 @@ int SeasonalMenu::getYearEnd()const {
 }
 void SeasonalMenu::setBeginDate(int ddBegin, int mmBegin, int yyyyBegin) {
 	validateDate(ddBegin, mmBegin, yyyyBegin);
-	if (ddEnd != 0 && isDateAfter(ddBegin, mmBegin, yyyyBegin, ddEnd, mmEnd, yyyyEnd)) 
+	if (ddEnd != 0 && isDateAfter(ddBegin, mmBegin, yyyyBegin, ddEnd, mmEnd, yyyyEnd))
 		throw InvalidDateRangeException(ddBegin, mmBegin, yyyyBegin, ddEnd, mmEnd, yyyyEnd);
-	
+
 	this->ddBegin = ddBegin;
 	this->mmBegin = mmBegin;
 	this->yyyyBegin = yyyyBegin;
@@ -53,15 +45,10 @@ void SeasonalMenu::setEndDate(int ddEnd, int mmEnd, int yyyyEnd) {
 	validateDate(ddEnd, mmEnd, yyyyEnd);
 	if (ddBegin != 0 && isDateAfter(ddBegin, mmBegin, yyyyBegin, ddEnd, mmEnd, yyyyEnd))
 		throw InvalidDateRangeException(ddBegin, mmBegin, yyyyBegin, ddEnd, mmEnd, yyyyEnd);
-	
+
 	this->ddEnd = ddEnd;
 	this->mmEnd = mmEnd;
 	this->yyyyEnd = yyyyEnd;
-}
-void SeasonalMenu::printMenu()const {
-	std::cout << "\n---SEASONAL MENU---\n";
-	Menu::printMenu();
-	std::cout << "\n\n\n"<< this->getDayBegin() << "." << this->getMonthBegin() << "." << this->getYearBegin()<<" - "<< this->getDayEnd() << "." << this->getMonthEnd() << "." << this->getYearEnd();
 }
 bool SeasonalMenu::isAvailable()const {
 	if (ddBegin == 0 || ddEnd == 0)

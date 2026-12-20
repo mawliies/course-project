@@ -235,12 +235,6 @@ void RestaurantManager::removeIngredient(const std::string& name) {
 	}
 	catalog.removeIngredient(name);
 }
-const Ingredient* RestaurantManager::findIngredient(const std::string& name) const {
-	return catalog.findByName(name);
-}
-void RestaurantManager::printIngredients() const {
-	catalog.printAll();
-}
 
 
 
@@ -263,18 +257,6 @@ void RestaurantManager::removeFromMainMenu(const std::string& name) {
 }
 void RestaurantManager::removeFromSeasonalMenu(const std::string& name) {
 	seasonalMenu.removeFromMenu(name);
-}
-const MenuObject* RestaurantManager::findInMainMenu(const std::string& name) const {
-	return mainMenu.findInMenu(name);
-}
-const MenuObject* RestaurantManager::findInSeasonalMenu(const std::string& name) const {
-	return seasonalMenu.findInMenu(name);
-}
-void RestaurantManager::printMainMenu() const {
-	mainMenu.printMenu();
-}
-void RestaurantManager::printSeasonalMenu() const {
-	seasonalMenu.printMenu();
 }
 bool RestaurantManager::isSeasonalMenuAvailable() const {
 	return seasonalMenu.isAvailable();
@@ -412,15 +394,6 @@ const Order& RestaurantManager::findOrder(int index) const {
 		throw OutOfRangeException(index, static_cast<int>(orders.size()));
 
 	return orders[index];
-}
-void RestaurantManager::addItemToOrder(int orderIndex, const MenuObject& object, int amount) {
-	findOrder(orderIndex).addItem(object, amount);
-}
-void RestaurantManager::removeItemFromOrder(int orderIndex, const std::string& name) {
-	findOrder(orderIndex).removeItem(name);
-}
-float RestaurantManager::calculateOrderTotal(int orderIndex) const {
-	return findOrder(orderIndex).calculateTotal();
 }
 void RestaurantManager::setOrderStatus(int orderIndex, OrderStatus status) {
 	Order& order = findOrder(orderIndex);
@@ -572,9 +545,6 @@ void RestaurantManager::removeTable(int number) {
 const DiningTable* RestaurantManager::findTable(int number) const {
 	return diningRoom.findTable(number);
 }
-const DiningTable* RestaurantManager::findAvailableTable(int guestCount) const {
-	return diningRoom.findAvailableTable(guestCount);
-}
 std::vector<const DiningTable*> RestaurantManager::getSuitableTables(int guestCount) const {
 	std::vector<const DiningTable*> available = diningRoom.getAvailableTables(guestCount);
 	std::sort(available.begin(), available.end(), [](const DiningTable* left, const DiningTable* right) {
@@ -598,17 +568,6 @@ void RestaurantManager::assignTableToOrder(int orderIndex, int tableNumber) {
 		throw InvalidOperationException("Cannot assign a table to a closed order");
 	diningRoom.occupyTable(tableNumber, order.getGuestCount());
 	order.setTableNumber(tableNumber);
-}
-int RestaurantManager::assignAvailableTableToOrder(int orderIndex) {
-	Order& order = findOrder(orderIndex);
-	if (order.hasAssignedTable())
-		throw InvalidOperationException("Order already has an assigned table");
-	const DiningTable* table = diningRoom.findAvailableTable(order.getGuestCount());
-	if (table == nullptr)
-		throw NotFoundException("No available table for this party size");
-	const int tableNumber = table->getNumber();
-	assignTableToOrder(orderIndex, tableNumber);
-	return tableNumber;
 }
 void RestaurantManager::releaseTableFromOrder(int orderIndex) {
 	Order& order = findOrder(orderIndex);

@@ -9,6 +9,5 @@ public:
 	int getTime()const;
 	int getWeight()const;
 	std::string getType()const override;
-	void printInfo()const override;
 	~Dish();
 };

@@ -19,7 +19,5 @@ public:
 	std::string getName()const;
 	MeasureUnit getUnit()const;
 	NutritionValue getNutrition()const;
-	void printInfo()const;
-	friend std::ostream& operator<<(std::ostream& os, const Ingredient& object);
 	~Ingredient();
 };

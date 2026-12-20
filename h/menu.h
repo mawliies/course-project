@@ -12,7 +12,6 @@ public:
 	void removeFromMenu(std::string name);
 	std::vector<const MenuObject*> getItems() const;
 	const MenuObject* findInMenu(const std::string& name)const;
-	virtual void printMenu()const;
 	virtual bool isAvailable()const = 0;
 	virtual ~Menu();
 };

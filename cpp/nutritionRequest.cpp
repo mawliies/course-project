@@ -53,9 +53,6 @@ void NutritionRequest::addExcludedIngredient(const std::string& name) {
 
     excludedIngredients.insert(normalizeName(name));
 }
-bool NutritionRequest::removeExcludedIngredient(const std::string& name) {
-    return excludedIngredients.erase(normalizeName(name)) > 0;
-}
 bool NutritionRequest::isIngredientExcluded(const std::string& name) const {
     return excludedIngredients.find(normalizeName(name)) != excludedIngredients.end();
 }

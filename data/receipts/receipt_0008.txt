@@ -1,0 +1,26 @@
+========================================
+                ARCANUM
+         CELESTIAL DINING HOUSE
+========================================
+Receipt No:   0008
+Date:         20.12.2026 00:11
+Table:        2
+Guests:       1
+Waiter:       Yermakov Maksim
+Customer:     Yermakov Andrey
+----------------------------------------
+The Magician — Black Garlic Beef
+  1 x 29.00                    29.00 BYN
+Solstice — Saffron Pumpkin Velouté
+  2 x 16.50                    33.00 BYN
+Black Moon — Cardamom Mocha
+  1 x 8.90                      8.90 BYN
+----------------------------------------
+Subtotal:                      70.90 BYN
+TOTAL PAID:                    70.90 BYN
+----------------------------------------
+Loyalty points earned: 70
+========================================
+   Thank you for dining with ARCANUM
+          Per aspera ad astra
+========================================

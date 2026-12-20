@@ -16,7 +16,6 @@ public:
     int getNumber() const;
     int getCapacity() const;
     int getOccupiedSeats() const;
-    int getAvailableSeats() const;
     DiningTableStatus getStatus() const;
     bool isAvailable() const;
     bool canAccommodate(int guests) const;

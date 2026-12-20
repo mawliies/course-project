@@ -17,11 +17,5 @@ int Dish::getWeight()const {
 std::string Dish::getType()const {
 	return "Dish";
 }
-void Dish::printInfo()const {
-	MenuObject::printInfo();
-	std::cout << "\nThe weight: " << this->getWeight() << " g";
-	std::cout << "\nCooking time: " << this->getTime() << " min\n";
-}
 Dish::~Dish() {
-	std::cout << this->getTitle() << " :the dish have been deleted.\n";
 }

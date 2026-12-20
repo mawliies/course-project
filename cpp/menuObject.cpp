@@ -21,10 +21,4 @@ std::string MenuObject::getCategory()const {
 const Recipe& MenuObject::getRecipe()const {
 	return this->recipe;
 }
-void MenuObject::printInfo()const {
-	std::cout << "\n---" << this->getTitle() << "---\n";
-	std::cout << "\nCategory: " << this->category;
-	std::cout << "\n---The recipe---" << this->getRecipe();
-	std::cout << "\nPrice: " << this->getPrice() << " $";
-}
 MenuObject::~MenuObject() {}

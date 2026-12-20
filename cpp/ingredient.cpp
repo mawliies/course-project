@@ -19,7 +19,7 @@ Ingredient::Ingredient(int id, std::string name, const NutritionValue& nutrition
 int Ingredient::getId() const {
 	return id;
 }
-std::string Ingredient::getName() const{
+std::string Ingredient::getName() const {
 	return this->name;
 }
 MeasureUnit Ingredient::getUnit() const {
@@ -27,13 +27,5 @@ MeasureUnit Ingredient::getUnit() const {
 }
 NutritionValue Ingredient::getNutrition()const {
 	return this->nutritionPer100;
-}
-void Ingredient::printInfo() const{
-	std::cout << *this;
-}
-std::ostream& operator<<(std::ostream& os, const Ingredient& object) {
-	os << "\nIngredient: " << object.getName();
-	os << "\nNutrition Value: " << object.getNutrition();
-	return os;
 }
 Ingredient::~Ingredient() {}

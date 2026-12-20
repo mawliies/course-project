@@ -1,7 +1,7 @@
 ========================================
          RESTAURANT REPORT
 ========================================
-Generated: 2026-12-14 23:45:29
+Generated: 2026-12-20 00:22:42
 
 ========================================
           INGREDIENT CATALOG
@@ -1261,7 +1261,7 @@ Status: Available
 ========================================
                 PEOPLE
 ========================================
-Total people: 15
+Total people: 16
 
 
 Name: Lipai Ann Alexandrovna
@@ -1339,10 +1339,15 @@ Phone number: +375336767666
 Bonus point: 115
 
 
+Name: Yermakov Andrey
+Phone number: +375333953888
+Bonus point: 70
+
+
 ========================================
                 ORDERS
 ========================================
-Total orders: 7
+Total orders: 8
 
 Order #1
 Client phone: +375293953788
@@ -1481,4 +1486,26 @@ Subtotal: 16.50
 Loyalty points redeemed: 0
 Loyalty discount: 0.00
 Amount due: 16.50
+----------------------------------------
+Order #8
+Client phone: +375333953888
+Waiter phone: +375447770004
+Status: Served
+Items:
+  The Magician — Black Garlic Beef
+    Amount: 1
+    Price at order: 29.00
+    Subtotal: 29.00
+  Solstice — Saffron Pumpkin Velouté
+    Amount: 2
+    Price at order: 16.50
+    Subtotal: 33.00
+  Black Moon — Cardamom Mocha
+    Amount: 1
+    Price at order: 8.90
+    Subtotal: 8.90
+Subtotal: 70.90
+Loyalty points redeemed: 0
+Loyalty discount: 0.00
+Amount due: 70.90
 ----------------------------------------

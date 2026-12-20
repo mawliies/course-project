@@ -20,6 +20,5 @@ public:
     NutritionValue calculateNutrition(const IngredientCatalog& catalog) const;
     int getPortions() const;
     void setPortions(int portions);
-    friend std::ostream& operator<<(std::ostream& os, const Recipe& recipe);
     ~Recipe() = default;
 };

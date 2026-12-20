@@ -38,7 +38,6 @@ public:
     float getMaxFats() const;
     float getMaxCarbs() const;
     void addExcludedIngredient(const std::string& name);
-    bool removeExcludedIngredient(const std::string& name);
     bool isIngredientExcluded(const std::string& name) const;
     const std::set<std::string>& getExcludedIngredients() const;
     bool hasNutritionLimits() const;

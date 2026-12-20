@@ -15,15 +15,5 @@ bool Drink::getIsCold()const {
 std::string Drink::getType()const {
 	return "Drink";
 }
-void Drink::printInfo()const {
-	MenuObject::printInfo();
-	std::cout << "\nThe volume: " << this->getVolume() << " ml";
-	std::cout << "\nTemprature: ";
-	if (this->getIsCold())
-		std::cout << "cold";
-	else
-		std::cout << "hot";
-}
 Drink::~Drink() {
-	std::cout << this->getTitle() << ": drink have been deleted.\n";
 }

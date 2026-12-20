@@ -33,29 +33,7 @@ const DiningTable* DiningRoom::findTable(int number) const {
     return found == tables.end() ? nullptr : &found->second;
 }
 
-DiningTable* DiningRoom::findAvailableTable(int guests) {
-    if (guests <= 0)
-        throw InvalidAmountException("Guest count must be positive");
-    DiningTable* best = nullptr;
-    for (auto& entry : tables) {
-        DiningTable& table = entry.second;
-        if (table.canAccommodate(guests) && (best == nullptr || table.getCapacity() < best->getCapacity()))
-            best = &table;
-    }
-    return best;
-}
 
-const DiningTable* DiningRoom::findAvailableTable(int guests) const {
-    if (guests <= 0)
-        throw InvalidAmountException("Guest count must be positive");
-    const DiningTable* best = nullptr;
-    for (const auto& entry : tables) {
-        const DiningTable& table = entry.second;
-        if (table.canAccommodate(guests) && (best == nullptr ||  table.getCapacity() < best->getCapacity())) 
-            best = &table;
-    }
-    return best;
-}
 
 void DiningRoom::occupyTable(int number, int guests) {
     DiningTable* table = findTable(number);
@@ -75,7 +53,7 @@ std::vector<const DiningTable*> DiningRoom::getAvailableTables(int guests) const
     if (guests <= 0)
         throw InvalidAmountException("Guest count must be positive");
     std::vector<const DiningTable*> result;
-    for (const auto& entry : tables) 
+    for (const auto& entry : tables)
         if (entry.second.canAccommodate(guests))
             result.push_back(&entry.second);
     return result;
@@ -90,11 +68,11 @@ std::size_t DiningRoom::getTableCount() const {
 }
 
 std::size_t DiningRoom::getAvailableTableCount() const {
-    return static_cast<std::size_t>(std::count_if(tables.begin(),tables.end(),[](const std::pair<const int, DiningTable>& entry) {
+    return static_cast<std::size_t>(std::count_if(tables.begin(), tables.end(), [](const std::pair<const int, DiningTable>& entry) {
         return entry.second.isAvailable();
-    }
+        }
     )
-    );
+        );
 }
 
 std::size_t DiningRoom::getOccupiedTableCount() const {

@@ -16,9 +16,6 @@ int DiningTable::getCapacity() const {
 int DiningTable::getOccupiedSeats() const {
     return occupiedSeats;
 }
-int DiningTable::getAvailableSeats() const {
-    return capacity - occupiedSeats;
-}
 DiningTableStatus DiningTable::getStatus() const {
     return status;
 }

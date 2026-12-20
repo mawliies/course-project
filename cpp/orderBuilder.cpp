@@ -107,7 +107,7 @@ void OrderBuilder::searchCombinations(const std::vector<Candidate>& candidates, 
         selected.pop_back();
     }
 }
-//
+
 std::vector<OrderRecommendation> OrderBuilder::buildRecommendations(const RestaurantManager& manager, const NutritionRequest& request, std::size_t minItems, std::size_t maxItems, std::size_t maxResults) const {
     if (!request.hasCriteria())
         throw InvalidOperationException("Set at least one nutrition limit or excluded ingredient");
@@ -138,27 +138,4 @@ std::vector<OrderRecommendation> OrderBuilder::buildRecommendations(const Restau
         results.erase(results.begin() + maxResults, results.end());
     return results;
 }
-//
-Order OrderBuilder::createOrder(const OrderRecommendation& recommendation, const std::string& clientPhoneNumber, int guestCount) const {
-    if (clientPhoneNumber.empty())
-        throw InvalidDataException("Client phone number cannot be empty");
-    if (recommendation.getItems().empty())
-        throw InvalidOperationException("Cannot create order from empty recommendation");
-    Order order(clientPhoneNumber, OrderStatus::Draft, guestCount);
-    for (const OrderSelection& selection : recommendation.getItems()) {
-        if (selection.object == nullptr)
-            throw InvalidDataException("Null menu object in recommendation");
-        if (selection.amount <= 0)
-            throw InvalidAmountException("Order item amount must be positive");
-        order.addItem(*selection.object, selection.amount);
-    }
-    return order;
-}
-int OrderBuilder::confirmRecommendation(const std::vector<OrderRecommendation>& recommendations, std::size_t selectedIndex, const std::string& clientPhoneNumber, RestaurantManager& manager, int guestCount) const {
-    if (selectedIndex >= recommendations.size())
-        throw InvalidDataException("Selected recommendation does not exist");
-    Order order = createOrder(recommendations[selectedIndex], clientPhoneNumber, guestCount);
-    int orderIndex = manager.getOrdersCount();
-    manager.addOrder(order);
-    return orderIndex;
-}
+

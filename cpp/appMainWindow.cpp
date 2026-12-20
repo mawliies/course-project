@@ -96,6 +96,10 @@ namespace {
     }
 
     void configureTable(QTableWidget* table) {
+        // The rounded frame is drawn by the style sheet; the viewports must not paint a
+        // rectangular background over its corners.
+        table->viewport()->setAutoFillBackground(false);
+        table->horizontalHeader()->viewport()->setAutoFillBackground(false);
         table->setAlternatingRowColors(true);
         table->setSelectionMode(QAbstractItemView::NoSelection);
         table->setFocusPolicy(Qt::NoFocus);
@@ -141,8 +145,8 @@ namespace {
     QWidget* wrapRowWidget(QWidget* inner) {
         auto* holder = new QWidget;
         auto* layout = new QHBoxLayout(holder);
-        layout->setContentsMargins(8, 2, 8, 2);
-        inner->setFixedHeight(32);
+        layout->setContentsMargins(8, 3, 8, 3);
+        inner->setFixedHeight(30);
         inner->setMinimumWidth(122);
         layout->addWidget(inner, 0, Qt::AlignRight | Qt::AlignVCenter);
         return holder;
@@ -1032,7 +1036,7 @@ void AppMainWindow::refreshManagerOrders() {
         managerOrdersTable_->insertRow(row);
         Person* person = manager_.findPerson(order.getClientPhoneNumber());
         Person* waiter = manager_.findPerson(order.getWaiterPhoneNumber());
-        managerOrdersTable_->setItem(row, 0, new QTableWidgetItem(QString::number(index + 1)));
+        managerOrdersTable_->setItem(row, 0, new QTableWidgetItem(QString::number(row + 1)));
         managerOrdersTable_->setItem(row, 1, new QTableWidgetItem(person ? q(person->getFullName()) : q(order.getClientPhoneNumber())));
         managerOrdersTable_->setItem(row, 2, new QTableWidgetItem(waiter ? q(waiter->getFullName()) : "—"));
         managerOrdersTable_->setItem(row, 3, new QTableWidgetItem(QString::number(order.getGuestCount())));
@@ -1581,7 +1585,7 @@ void AppMainWindow::refreshCustomerProfile() {
         const Order& order = orders[static_cast<std::size_t>(index)];
         const int row = customerOrdersTable_->rowCount();
         customerOrdersTable_->insertRow(row);
-        customerOrdersTable_->setItem(row, 0, new QTableWidgetItem(QString::number(index + 1)));
+        customerOrdersTable_->setItem(row, 0, new QTableWidgetItem(QString::number(row + 1)));
         QStringList itemNames;
         for (const OrderItem& item : order.getItems())
             itemNames << QString("%1 × %2").arg(item.amount).arg(q(item.name));
@@ -1785,6 +1789,7 @@ void AppMainWindow::openNutritionAdvisor() {
                     .arg(recommendation.getScore(), 0, 'f', 0);
                 auto* item = new QListWidgetItem(summary, setsList);
                 item->setData(Qt::UserRole, static_cast<int>(i));
+                item->setToolTip(q(recommendation.getExplanation()));
             }
             resultTabs->setCurrentWidget(setsList);
         }
@@ -1819,6 +1824,7 @@ void AppMainWindow::openNutritionAdvisor() {
                     .arg(recommendation.getScore(), 0, 'f', 0);
                 auto* item = new QListWidgetItem(summary, dishesList);
                 item->setData(Qt::UserRole, static_cast<int>(i));
+                item->setToolTip(q(recommendation.getExplanation()));
             }
             resultTabs->setCurrentWidget(dishesList);
         }

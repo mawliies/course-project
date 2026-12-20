@@ -168,6 +168,12 @@ QTableWidget {
     selection-background-color: #3A4658;
     selection-color: #F2E7D0;
 }
+QHeaderView {
+    background-color: transparent;
+    border: none;
+}
+QHeaderView::section:first { border-top-left-radius: 8px; }
+QHeaderView::section:last { border-top-right-radius: 8px; }
 QHeaderView::section {
     background-color: #222F42;
     color: #D2B981;
@@ -559,7 +565,10 @@ QWidget#CustomerAccountPage QPushButton#RowButton {
     color: #DCC99F;
     background-color: transparent;
     border: 1px solid #90784F;
-    padding: 5px 14px;
+    border-radius: 7px;
+    padding: 0px 14px;
+    min-height: 24px;
+    font-weight: 600;
 }
 
 /* ==========================================

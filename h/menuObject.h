@@ -14,6 +14,5 @@ public:
 	std::string getCategory()const;
 	const Recipe& getRecipe()const;
 	virtual std::string getType()const = 0;
-	virtual void printInfo()const;
 	virtual~MenuObject();
 };

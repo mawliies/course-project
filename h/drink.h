@@ -9,6 +9,5 @@ public:
 	int getVolume()const;
 	bool getIsCold()const;
 	std::string getType()const override;
-	void printInfo()const override;
 	~Drink();
 };

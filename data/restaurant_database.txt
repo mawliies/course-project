@@ -731,7 +731,7 @@ DINING_ROOM
 7 8
 8 12
 PEOPLE
-15
+16
 "Client"
 "Ann"
 "Lipai"
@@ -826,8 +826,14 @@ PEOPLE
 ""
 "+375336767666"
 115
+"Client"
+"Andrey"
+"Yermakov"
+""
+"+375333953888"
+70
 ORDERS
-7
+8
 "+375293953788"
 3
 3 0
@@ -904,3 +910,15 @@ ORDERS
 1
 "Solstice — Saffron Pumpkin Velouté"
 1 16.5
+"+375333953888"
+3
+1 0
+0 0
+"+375447770004"
+3
+"The Magician — Black Garlic Beef"
+1 29
+"Solstice — Saffron Pumpkin Velouté"
+2 16.5
+"Black Moon — Cardamom Mocha"
+1 8.89999962

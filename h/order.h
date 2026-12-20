@@ -25,7 +25,7 @@ enum class OrderStatus {
     Ready,
     Served,
     Cancelled,
-    Preparing // appended to preserve numeric values in existing database files
+    Preparing 
 };
 std::string orderStatusName(OrderStatus status);
 
@@ -65,7 +65,6 @@ public:
     Order(const std::string& clientPhoneNumber, OrderStatus status = OrderStatus::Draft, int guestCount = 1);
     const std::vector<OrderItem>& getItems() const;
     void addItem(const MenuObject& object, int amount);
-    void removeItem(std::string name);
     void restore(const OrderItem& item);
     float calculateTotal() const;
     float calculatePayableTotal() const;

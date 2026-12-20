@@ -100,14 +100,6 @@ void Order::setTableNumber(int tableNumber) {
 const std::vector<OrderItem>& Order::getItems()const {
 	return this->items;
 }
-void Order::removeItem(std::string name) {
-	for (int i = 0; i < items.size(); i++)
-		if (items[i].name == name) {
-			items.erase(items.begin() + i);
-			return;
-		}
-	throw NotFoundException(name);
-}
 void Order::restore(const OrderItem& item) {
 	if (item.name.empty())
 		throw InvalidDataException("Order item name cannot be empty");
